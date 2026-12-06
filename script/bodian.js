@@ -8,7 +8,7 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
         msg: "success",
         reqId: obj.reqId,
         data: {
-            status: 7
+            status: 4
         },
         profileId: "site",
         curTime: Date.now()
@@ -19,35 +19,14 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
     var obj = JSON.parse(body);
     var MusicID = (url.match(/[?&]musicId=([^&]+)/i) || [])[1];
 
-    var API1 = "https://mobi.kuwo.cn/mobi.s?f=web&source=kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type=convert_url_with_sign&format=flac&user=" + Math.floor(Math.random() * 90000000 + 10000000) + "&rid=" + MusicID;
-    var API2 = "https://mobi.kuwo.cn/mobi.s?f=web&source=kwplayerhd_ar_6.1.0.0_tianbao_T1A_qirui.apk&type=convert_url_with_sign&format=mp3&user=" + Math.floor(Math.random() * 90000000 + 10000000) + "&rid=" + MusicID;
-
-    function fetch(Auto) {
-        return $task.fetch({
-            url: Auto,
-            method: "GET",
-            headers: {
-                "User-Agent": "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
-            }
-        }).then(res => {
-            if (!res || !res.body) return null;
-            try {
-                return JSON.parse(res.body);
-            } catch (e) {
-                return null;
-            }
-        }, () => null);
-    }
-    fetch(API1).then(mobi => {
-        if (mobi && mobi.data && Number(mobi.data.duration) >= 15) {
-            return mobi;
+    $task.fetch({
+        url: "https://mobi.kuwo.cn/mobi.s?f=web&source=kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type=convert_url_with_sign&format=flac&user=" + Math.floor(Math.random() * 90000000 + 10000000) + "&rid=" + MusicID,
+        method: "GET",
+        headers: {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
         }
-        return fetch(API2);
-    }).then(mobi => {
-        if (!mobi || !mobi.data) {
-            $done({ body });
-            return;
-        }
+    }).then(response => {
+        var mobi = JSON.parse(response.body);
         var kuwo = {
             code: 200,
             msg: "success",
@@ -65,11 +44,12 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
             curTime: Date.now()
         };
         $done({ body: JSON.stringify(kuwo) });
+    }).catch(() => {
+        $done({ body });
     });
 
 } else if (/^https:\/\/bd-api\.kuwo\.cn\/api\/(ucenter\/users\/pub|ucenter\/users\/login)/i.test(url)) {
     var obj = JSON.parse(body);
-
     if (obj.data) {
         if (obj.data.userInfo) {
             var userInfo = obj.data.userInfo;
@@ -102,7 +82,6 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
             payInfo.lastPayment = 3;
         }
     }
-
     $done({ body: JSON.stringify(obj) });
 
 } else {
