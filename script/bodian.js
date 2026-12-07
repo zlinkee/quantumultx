@@ -16,7 +16,8 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
 
 } else if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/audioUrl/i.test(url)) {
     var MusicID = (url.match(/[?&]musicId=([^&]+)/i) || [])[1];
-    $task.fetch({
+    var reload;
+    $task.fetch(reload = {
         url: "https://mobi.kuwo.cn/mobi.s?f=web&source=kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type=convert_url_with_sign&format=flac&user=" + Math.floor(Math.random() * 90000000 + 10000000) + "&rid=" + MusicID,
         method: "GET",
         headers: {
@@ -24,6 +25,15 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
         }
     }).then(response => {
         var mobi = JSON.parse(response.body);
+        if (mobi.data && mobi.data.ekey) {
+            return $task.fetch({
+                url: reload.url.replace("format=flac", "format=mp3"),
+                method: "GET",
+                headers: reload.headers
+            }).then(res => JSON.parse(res.body));
+        }
+        return mobi;
+    }).then(mobi => {
         var data = {
             code: 200,
             msg: "success",
@@ -44,7 +54,7 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
     }).catch(() => {
         $done({ body });
     });
-
+    
 } else if (/^https:\/\/bd-api\.kuwo\.cn\/api\/(ucenter\/users\/pub|ucenter\/users\/login)/i.test(url)) {
     var obj = JSON.parse(body);
     if (obj.data) {
