@@ -16,8 +16,8 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
 
 } else if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/audioUrl/i.test(url)) {
     var MusicID = (url.match(/[?&]musicId=([^&]+)/i) || [])[1];
-    var reload;
-    $task.fetch(reload = {
+    var Auto;
+    $task.fetch(Auto = {
         url: "https://mobi.kuwo.cn/mobi.s?f=web&source=kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type=convert_url_with_sign&format=flac&user=" + Math.floor(Math.random() * 90000000 + 10000000) + "&rid=" + MusicID,
         method: "GET",
         headers: {
@@ -26,10 +26,11 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
     }).then(response => {
         var mobi = JSON.parse(response.body);
         if (mobi.data && mobi.data.ekey) {
+            console.log("波点音乐\n触发加密格式降级为MP3格式播放");
             return $task.fetch({
-                url: reload.url.replace("format=flac", "format=mp3"),
+                url: Auto.url.replace("format=flac", "format=mp3"),
                 method: "GET",
-                headers: reload.headers
+                headers: Auto.headers
             }).then(res => JSON.parse(res.body));
         }
         return mobi;
@@ -65,7 +66,6 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
             userInfo.vipType = 1;
             userInfo.payVipType = 1;
         }
-
         if (obj.data.payInfo) {
             var payInfo = obj.data.payInfo;
             payInfo.isVip = 1;
