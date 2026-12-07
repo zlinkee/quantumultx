@@ -1,0 +1,15 @@
+//酷狗音乐概念版
+
+//主机名
+hostname = adservice.kugou.com,gateway.kugou.com
+
+//重写
+^https:\/\/adservice\.kugou\.com\/v2\/lite_v_youth_task_center url reject-dict
+^https:\/\/gateway\.kugou\.com\/youth\/v2\/activity\/task_list url reject-dict
+^https:\/\/gateway\.kugou\.com\/goddess\/v1\/content\/biz_list url reject-dict
+^https:\/\/gateway\.kugou\.com\/ads\.gateway\/v2\/ url reject-dict
+^https:\/\/gateway\.kugou\.com\/youth\/v1\/channel\/tab_list url jsonjq-response-body .data.list|=del(.[2])
+^https:\/\/gateway\.kugou\.com\/youth\/v1\/account\/get_vip_tips url jsonjq-response-body .data.account_tips.title="注入修改"
+^https:\/\/gateway\.kugou\.com\/youth\/v1\/ab\/tmeab\?ab_source=TMEAB0tgviptype0type url jsonjq-response-body .data.TMEAB0tgviptype0type.mapParams.mft_pop_max="0"|.data.TMEAB0tgviptype0type.mapParams.Insert_ads_point="0"|.data.TMEAB0tgviptype0type.mapParams.hide_tvbar="1"|.data.TMEAB0tgviptype0type.mapParams.singlesong_pop_ups_max="0"|.data.TMEAB0tgviptype0type.mapParams.Insert_ads_drag="0"|.data.TMEAB0tgviptype0type.mapParams.Insert_ads_mode="0"|.data.TMEAB0tgviptype0type.mapParams.mft_pop_time="0"|.data.TMEAB0tgviptype0type.mapParams.songs_pop_ups_max="0"|.data.TMEAB0tgviptype0type.mapParams.vip_free_mode="0"|.data.TMEAB0tgviptype0type.mapParams.Insert_ads_timing="0"
+^https:\/\/gateway\.kugou\.com\/youth\/v1\/ab\/tmeab\?ab_source=changtingdaily url jsonjq-response-body .data.cube.mapParams.row_num="4"|.data.cube.mapParams.home_mode="1"|.data.mypage0info0module.mapParams.newstyle="0"|.data.TMEAB0FreemiumExposureFix0typeV2.mapParams.hot_start="0"|.data.TMEAB0FreemiumExposureFix0typeV2.mapParams.popup_display="0"
+^https:\/\/gateway\.kugou\.com\/youth\/v1\/ab\/tmeab\?ab_source=TMEAB0ad0type url jsonjq-response-body walk(if type=="object" then with_entries(if .key=="enter" or .key=="front_5s" or .key=="is_show_up" or .key=="fullplay_request" or .key=="notice" or .key=="syban_show" or .key=="up_style" or .key=="youth_up_style" or .key=="player_top_ad_con" or .key=="radio_down_ad_con" or .key=="radio_down_ad" or .key=="hello_ad" or .key=="progress_bar_ad_con" or .key=="progress_bar_ad_autoshut" or .key=="player_top_ad" or .key=="progress_bar_ad" or .key=="is_show" or .key=="before_time" or .key=="after_time" or .key=="long_after_time" or .key=="before_overdue" or .key=="after_overdue" or .key=="rewardReqNewBeforeShow" or .key=="rewardAdLocalCache" or .key=="allowRepeatRequest" then .value="0" elif .key=="before_overdue_control" or .key=="after_overdue_control" or .key=="overdue_control" then .value="0_0_0_0_0" elif .key=="disallowPreloadNext" then .value="1" elif .key=="rewardLocalCacheSize" or .key=="cacheCount" then .value="0" elif .key=="mypage" or .key=="TaskDone" then .value="0_0_0_0_0" elif .key=="TFC" then .value="0_0" elif .key=="ad" or .key=="style" then .value="0" else . end) else . end)
