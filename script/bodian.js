@@ -2,23 +2,20 @@ var url = $request.url;
 var body = $response.body;
 
 if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) {
-    var obj = JSON.parse(body);
-    var che = {
+    var data = {
         code: 200,
         msg: "success",
-        reqId: obj.reqId,
+        reqId: crypto.randomUUID().replace(/-/g,""),
         data: {
             status: 4
         },
         profileId: "site",
         curTime: Date.now()
     };
-    $done({ body: JSON.stringify(che) });
+    $done({ body: JSON.stringify(data) });
 
 } else if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/audioUrl/i.test(url)) {
-    var obj = JSON.parse(body);
     var MusicID = (url.match(/[?&]musicId=([^&]+)/i) || [])[1];
-
     $task.fetch({
         url: "https://mobi.kuwo.cn/mobi.s?f=web&source=kwplayer_ar_5.1.0.0_B_jiakong_vh.apk&type=convert_url_with_sign&format=flac&user=" + Math.floor(Math.random() * 90000000 + 10000000) + "&rid=" + MusicID,
         method: "GET",
@@ -27,10 +24,10 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
         }
     }).then(response => {
         var mobi = JSON.parse(response.body);
-        var kuwo = {
+        var data = {
             code: 200,
             msg: "success",
-            reqId: obj.reqId,
+            reqId: crypto.randomUUID().replace(/-/g,""),
             data: {
                 audioUrl: mobi.data.url,
                 format: mobi.data.format,
@@ -43,7 +40,7 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
             profileId: "site",
             curTime: Date.now()
         };
-        $done({ body: JSON.stringify(kuwo) });
+        $done({ body: JSON.stringify(data) });
     }).catch(() => {
         $done({ body });
     });
