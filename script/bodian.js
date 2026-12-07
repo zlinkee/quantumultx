@@ -26,7 +26,7 @@ if (/^https:\/\/bd-api\.kuwo\.cn\/api\/play\/music\/v2\/checkRight/i.test(url)) 
     }).then(response => {
         var mobi = JSON.parse(response.body);
         if (mobi.data && mobi.data.ekey) {
-            console.log("波点音乐\n触发加密格式降级为MP3格式播放");
+            console.log("波点音乐：触发加密格式降级为MP3格式播放");
             return $task.fetch({
                 url: Auto.url.replace("format=flac", "format=mp3"),
                 method: "GET",
