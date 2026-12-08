@@ -1,5 +1,5 @@
 /**
-资源解析器「轻量版」2026.12.06
+资源解析器「轻量版」2026.12.08
 */
 
 var $parser = $parser || {};
@@ -70,6 +70,16 @@ $parser.hashSchema = function () {
                             { label: "关闭", value: "0" }
                         ]
                     },
+                    {
+                        type: "select",
+                        key: "skip",
+                        label: "证书校验",
+                        description: "统一控制节点转换时的开关证书校验",
+                        options: [
+                            { label: "打开", value: "1" },
+                            { label: "关闭", value: "0" }
+                        ]
+                    },                    
                     {
                         type: "select",
                         key: "note",
@@ -218,6 +228,18 @@ function hash_arg(name) {
     var safe = name.replace(/[-[\]{}()*+?.,\^$|#\s]/g, "\\$&");
     var hit = hash_part.match(new RegExp("(?:^|&)" + safe + "=([^&]*)"));
     return hit ? decode_uri(hit[1]) : null;
+}
+
+function get_skip_verify() {
+    var skip_arg = hash_arg("skip");
+    if (skip_arg === "1") return "true";
+    if (skip_arg === "0") return "false";
+    return null;
+}
+
+function apply_tls_verify(out, default_val) {
+    var override_val = get_skip_verify();
+    out.push("tls-verification=" + (override_val !== null ? override_val : default_val));
 }
 
 function set_field(line, key, val) {
@@ -454,7 +476,7 @@ function vmess(body) {
         if (host) out.push("obfs-host=" + host);
     }
 
-    if (tls_on) out.push("tls-verification=false");
+    if (tls_on) apply_tls_verify(out, "false");
     if (cfg.aid !== undefined && cfg.aid !== null && Number(cfg.aid) !== 0) out.push("aead=false");
 
     out.push("udp-relay=false", "fast-open=false", "tag=" + decode_uri(cfg.ps || addr));
@@ -492,7 +514,7 @@ function vless(body) {
         if (args.sid) out.push("reality-hex-shortid=" + args.sid);
         out.push("udp-relay=true");
     } else {
-        if (tls_on) out.push("tls-verification=" + (is_on(args.allowinsecure) ? "false" : "true"));
+        if (tls_on) apply_tls_verify(out, is_on(args.allowinsecure) ? "false" : "true");
         out.push("udp-relay=" + (is_on(args.udp) ? "true" : "false"));
     }
 
@@ -527,7 +549,7 @@ function trojan(body) {
         out.push("reality-base64-pubkey=" + args.pbk);
         if (args.sid) out.push("reality-hex-shortid=" + args.sid);
     } else {
-        out.push("tls-verification=" + (is_on(args.allowinsecure) ? "false" : "true"));
+        apply_tls_verify(out, is_on(args.allowinsecure) ? "false" : "true");
     }
 
     out.push("udp-relay=" + (is_on(args.udp) ? "true" : "false"), "fast-open=" + (is_on(args.tfo) ? "true" : "false"), "tag=" + (uri.name || addr));
@@ -551,7 +573,7 @@ function anytls(body) {
         out.push("reality-base64-pubkey=" + args.pbk);
         if (args.sid) out.push("reality-hex-shortid=" + args.sid);
     } else {
-        out.push("tls-verification=" + (is_on(args.allowinsecure) ? "false" : "true"));
+        apply_tls_verify(out, is_on(args.allowinsecure) ? "false" : "true");
     }
 
     var no_udp = args.udp === "0" || String(args.udp || "").toLowerCase() === "false";
@@ -585,7 +607,7 @@ function hysteria2(body) {
     ];
 
     if (sni) out.push("tls-host=" + sni);
-    out.push("tls-verification=" + (insecure ? "false" : "true"));
+    apply_tls_verify(out, insecure ? "false" : "true");
 
     var dl_raw = args["download-bandwidth"] || args.downmbps || "";
     var dl_num = parseInt(dl_raw, 10);
