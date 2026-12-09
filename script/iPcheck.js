@@ -1,4 +1,3 @@
-
 var node = $environment.params;
 
 var maskIP = $prefs.valueForKey("HideIP");
