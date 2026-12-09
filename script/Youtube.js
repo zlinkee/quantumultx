@@ -6012,11 +6012,11 @@
 
   function Gi() {
     return {
-      version: oi,
       "\u5B57\u5E55\u7FFB\u8BD1": "off",
       "\u5C4F\u853D\u9009\u6BB5": !0,
       "\u5C4F\u853D\u4E0A\u4F20": !0,
       "\u5C4F\u853D\u77ED\u89C6\u9891": !0,
+      version: oi,
       whiteNo: [],
       blackNo: [],
       whiteEml: [],
@@ -6037,11 +6037,11 @@
     let e = JSON.parse(l),
       t = _s(e),
       n = {
-        version: oi,
         "\u5B57\u5E55\u7FFB\u8BD1": t.captionLang,
         "\u5C4F\u853D\u9009\u6BB5": t.blockImmersive,
         "\u5C4F\u853D\u4E0A\u4F20": t.blockUpload,
         "\u5C4F\u853D\u77ED\u89C6\u9891": t.blockShorts,
+        version: oi,
         whiteNo: Array.isArray(e?.whiteNo) ? e.whiteNo : [],
         blackNo: Array.isArray(e?.blackNo) ? e.blackNo : [],
         whiteEml: Array.isArray(e?.whiteEml) ? e.whiteEml : [],
@@ -6057,11 +6057,11 @@
   function li(l) {
     let e = _s(l),
       t = {
-        version: oi,
         "\u5B57\u5E55\u7FFB\u8BD1": e.captionLang,
         "\u5C4F\u853D\u9009\u6BB5": e.blockImmersive,
         "\u5C4F\u853D\u4E0A\u4F20": e.blockUpload,
         "\u5C4F\u853D\u77ED\u89C6\u9891": e.blockShorts,
+        version: oi,
         whiteNo: Array.isArray(l.whiteNo) ? l.whiteNo : [],
         blackNo: Array.isArray(l.blackNo) ? l.blackNo : [],
         whiteEml: Array.isArray(l.whiteEml) ? l.whiteEml : [],
