@@ -140,6 +140,8 @@ function putCf(state) {
   if (!state?.dirty) return;
   var lines = [
     `屏蔽上传:${setSw(state.upOn)} / 屏蔽短视频:${setSw(state.shOn)}`,
+    "",
+    "",
     ""
   ];
   for (var i = 0; i < rules.length; i++) {
