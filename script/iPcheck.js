@@ -1,10 +1,10 @@
 var node = $environment.params;
 
-var maskIP = $prefs.valueForKey("HideIP");
+var maskIP = $prefs.valueForKey("MaskIP");
 
 if (!maskIP) {
     maskIP = "IP掩码当前:关闭";
-    $prefs.setValueForKey(maskIP, "HideIP");
+    $prefs.setValueForKey(maskIP, "MaskIP");
 }
 
 var isMaskEnabled = /IP掩码当前:打开/.test(maskIP);
