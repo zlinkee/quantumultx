@@ -18,7 +18,7 @@ var wr=class extends m{constructor(){super("youtube.ump.encrypted.OnesieInnertub
 // 处理
 var uc = g(h(), 1), rc = g(h(), 1);
 
-const APP_ID = "YouTubeBlock";
+const APP_ID = "YTubeBlock";
 const DEFAULT_BUCKETS = {
   whiteNo: [],
   blackNo: [],
@@ -144,7 +144,7 @@ function hydrateRules() {
 function persistRules(ctx) {
   if (!ctx?.dirty) return;
   const fmt = arr => (arr?.length ? arr.join(",") : "");
-  const text = ["配置设置", "", `屏蔽上传:${ctx.blockUpload}`, `屏蔽短视频:${ctx.blockShorts}`, "", ...BUCKET_SPECS.flatMap(([k, zh]) => [zh, fmt(ctx.buckets[k]), ""])].slice(0, -1).join("\n");
+  const text = ["配置设置", "", `屏蔽上传:${ctx.blockUpload}`, `屏蔽短视频:${ctx.blockShorts}`, "配置设置", ", ...BUCKET_SPECS.flatMap(([k, zh]) => [zh, fmt(ctx.buckets[k]), ""])].slice(0, -1).join("\n");
   proxyEnv.writePref(APP_ID, text);
   ctx.dirty = false;
 }
