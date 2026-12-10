@@ -18,32 +18,32 @@ var wr=class extends m{constructor(){super("youtube.ump.encrypted.OnesieInnertub
 
 // 处理修改
 var uc = g(h(), 1), rc = g(h(), 1);
-var cfgId = "YTubeBlock";
+var cKey = "YTubeBlock";
 var defs = {
+  uOn: true,
+  sOn: true,
   wNo: [],
   bNo: [],
-  wEml: [],
-  bEml: ["inline_injection_entrypoint_layout.eml"]
+  wEm: [],
+  bEm: ["inline_injection_entrypoint_layout.eml"]
 };
-var rules = [
+var listMeta = [
   ["wNo", "白名单编号", 1],
   ["bNo", "黑名单编号", 1],
-  ["wEml", "白名单模板", 0],
-  ["bEml", "黑名单模板", 0]
+  ["wEm", "白名单模板", 0],
+  ["bEm", "黑名单模板", 0]
 ];
 var adTag = [112, 97, 103, 101, 97, 100];
 var adSub = [103, 111, 111, 103, 108, 101, 97, 100, 115];
 
-function getSw(val, defOn) {
-  if (typeof val === "string") {
-    var txt = val.trim();
-    if (txt === "打开") return true;
-    if (txt === "关闭") return false;
-  }
-  return defOn;
+function parseSw(txt, fallback) {
+  var s = String(txt ?? "").trim();
+  if (s === "打开") return true;
+  if (s === "关闭") return false;
+  return fallback;
 }
 
-function setSw(on) {
+function fmtSw(on) {
   return on ? "打开" : "关闭";
 }
 
@@ -54,18 +54,24 @@ function dedup(arr, isNum) {
     var item = arr[i];
     if (isNum) {
       var num = Number(item);
-      if (Number.isInteger(num) && !seen.has(num)) { seen.add(num); out.push(num); }
+      if (Number.isInteger(num) && !seen.has(num)) {
+        seen.add(num);
+        out.push(num);
+      }
     } else {
       var str = String(item ?? "").trim();
-      if (str && !seen.has(str)) { seen.add(str); out.push(str); }
+      if (str && !seen.has(str)) {
+        seen.add(str);
+        out.push(str);
+      }
     }
   }
   return out;
 }
 
-function split(rawIn, isNum) {
-  if (!rawIn || rawIn === "[]") return [];
-  var body = String(rawIn).replace(/^\[|\]$/g, "").trim();
+function splitItems(rawVal, isNum) {
+  if (!rawVal || rawVal === "[]") return [];
+  var body = String(rawVal).replace(/^\[|\]$/g, "").trim();
   if (!body) return [];
   return dedup(body.split(","), isNum);
 }
@@ -76,85 +82,111 @@ function addIt(list, val, state) {
   state.dirty = 1;
 }
 
-function getCf() {
-  var rawIn;
-  try { rawIn = typeof $prefs?.valueForKey === "function" ? $prefs.valueForKey(cfgId) : undefined; } catch (_) { rawIn = undefined; }
-
-  var srcObj, dirty = 0;
-  if (!rawIn) {
-    dirty = 1;
-    srcObj = {
-      "屏蔽上传": true,
-      "屏蔽短视频": false,
-      ...Object.fromEntries(rules.map(function(it) { return [it[0], [...defs[it[0]]]]; }))
-    };
-  } else if (String(rawIn).trim().startsWith("{")) {
-    try { srcObj = JSON.parse(String(rawIn).trim()); } catch (_) { srcObj = {}; }
-  } else {
-    var kvMap = {}, cnMap = Object.fromEntries(rules.map(function(it) { return [it[1], it[0]]; }));
-    var curKey = null;
-    var lines = String(rawIn).split(/\r?\n/);
-    for (var i = 0; i < lines.length; i++) {
-      var txt = lines[i].trim();
-      if (!txt) { curKey = null; continue; }
-      if (Object.prototype.hasOwnProperty.call(cnMap, txt)) { curKey = cnMap[txt]; kvMap[curKey] ??= ""; continue; }
-      var upHit = txt.match(/屏蔽上传\s*:\s*([^\s/]+)/);
-      var shHit = txt.match(/屏蔽短视频\s*:\s*([^\s/]+)/);
-      if (upHit || shHit) {
-        curKey = null;
-        if (upHit) kvMap["屏蔽上传"] = upHit[1].trim();
-        if (shHit) kvMap["屏蔽短视频"] = shHit[1].trim();
-        continue;
+function syncCfg(mode, state) {
+  if (mode === "save") {
+    if (!state || !state.dirty) return;
+    var lines = [
+      "屏蔽上传:" + fmtSw(state.uOn) + " / 屏蔽短视频:" + fmtSw(state.sOn),
+      "",
+      ""
+    ];
+    for (var i = 0; i < listMeta.length; i++) {
+      var key = listMeta[i][0], label = listMeta[i][1];
+      var arr = state.lists[key] ?? [];
+      lines.push(label);
+      if (arr.length > 0) {
+        lines.push(arr.join(","));
       }
-      var pos = txt.indexOf(":");
-      if (pos !== -1) { curKey = null; var key = txt.slice(0, pos).trim(), val = txt.slice(pos + 1).trim(); if (key) kvMap[key] = val; continue; }
-      if (curKey) kvMap[curKey] = kvMap[curKey] ? `${kvMap[curKey]},${txt}` : txt;
+      if (i < listMeta.length - 1) {
+        lines.push("");
+      }
     }
-    srcObj = {
-      "屏蔽上传": getSw(kvMap["屏蔽上传"], true),
-      "屏蔽短视频": getSw(kvMap["屏蔽短视频"], false)
-    };
-    for (var j = 0; j < rules.length; j++) {
-      var r = rules[j];
-      var v = r[0] in kvMap ? kvMap[r[0]] : kvMap[r[1]];
-      srcObj[r[0]] = v !== undefined ? split(v, r[2]) : [...defs[r[0]]];
-    }
+    try {
+      if (typeof $prefs?.setValueForKey === "function") {
+        $prefs.setValueForKey(lines.join("\n"), cKey);
+      }
+    } catch (_) {}
+    state.dirty = 0;
+    return;
   }
 
-  var lists = {};
-  for (var k = 0; k < rules.length; k++) {
-    var rk = rules[k][0], rn = rules[k][2];
-    lists[rk] = Array.isArray(srcObj?.[rk]) ? dedup(srcObj[rk], rn) : [...defs[rk]];
+  var rawIn;
+  try {
+    rawIn = typeof $prefs?.valueForKey === "function" ? $prefs.valueForKey(cKey) : undefined;
+  } catch (_) {
+    rawIn = undefined;
+  }
+
+  if (!rawIn || !String(rawIn).trim()) {
+    var initState = {
+      uOn: defs.uOn,
+      sOn: defs.sOn,
+      lists: {
+        wNo: [...defs.wNo],
+        bNo: [...defs.bNo],
+        wEm: [...defs.wEm],
+        bEm: [...defs.bEm]
+      },
+      oneCf: {},
+      dirty: 1
+    };
+    syncCfg("save", initState);
+    return initState;
+  }
+
+  var labelToKey = {};
+  for (var m = 0; m < listMeta.length; m++) {
+    labelToKey[listMeta[m][1]] = listMeta[m][0];
+  }
+
+  var uOn = defs.uOn;
+  var sOn = defs.sOn;
+  var rawSections = { wNo: [], bNo: [], wEm: [], bEm: [] };
+  var curKey = null;
+
+  var linesIn = String(rawIn).split(/\r?\n/);
+  for (var idx = 0; idx < linesIn.length; idx++) {
+    var line = linesIn[idx].trim();
+    if (!line) {
+      curKey = null;
+      continue;
+    }
+
+    var upMatch = line.match(/屏蔽上传\s*:\s*([^\s/]+)/);
+    var shMatch = line.match(/屏蔽短视频\s*:\s*([^\s/]+)/);
+    if (upMatch || shMatch) {
+      curKey = null;
+      if (upMatch) uOn = parseSw(upMatch[1], uOn);
+      if (shMatch) sOn = parseSw(shMatch[1], sOn);
+      continue;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(labelToKey, line)) {
+      curKey = labelToKey[line];
+      continue;
+    }
+
+    if (curKey) {
+      var isNum = listMeta.find(function(it) { return it[0] === curKey; })?.[2] ?? 0;
+      var parsedItems = splitItems(line, isNum);
+      for (var p = 0; p < parsedItems.length; p++) {
+        rawSections[curKey].push(parsedItems[p]);
+      }
+    }
   }
 
   return {
-    upOn: typeof srcObj?.["屏蔽上传"] === "boolean" ? srcObj["屏蔽上传"] : getSw(srcObj?.["屏蔽上传"], true),
-    shOn: typeof srcObj?.["屏蔽短视频"] === "boolean" ? srcObj["屏蔽短视频"] : getSw(srcObj?.["屏蔽短视频"], false),
-    lists: lists,
+    uOn: uOn,
+    sOn: sOn,
+    lists: {
+      wNo: dedup(rawSections.wNo, 1),
+      bNo: dedup(rawSections.bNo, 1),
+      wEm: dedup(rawSections.wEm, 0),
+      bEm: dedup(rawSections.bEm, 0)
+    },
     oneCf: {},
-    dirty: dirty
+    dirty: 0
   };
-}
-
-function putCf(state) {
-  if (!state?.dirty) return;
-  var lines = [
-    `屏蔽上传:${setSw(state.upOn)} / 屏蔽短视频:${setSw(state.shOn)}`,
-    "",
-    "",
-    ""
-  ];
-  for (var i = 0; i < rules.length; i++) {
-    var key = rules[i][0], cn = rules[i][1];
-    var list = state.lists[key] ?? [];
-    lines.push(cn);
-    if (list.length > 0) lines.push(list.join(","));
-    if (i < rules.length - 1) lines.push("");
-  }
-  try {
-    if (typeof $prefs?.setValueForKey === "function") $prefs.setValueForKey(lines.join("\n"), cfgId);
-  } catch (_) {}
-  state.dirty = 0;
 }
 
 function walkO(root, keyNm, fn) {
@@ -219,7 +251,7 @@ function skipC(card, state) {
   var drop = false;
   walkO(card, "renderInfo", function(box) {
     var emlNm = box?.renderInfo?.layoutRender?.eml?.split("|")?.[0]?.trim() ?? "";
-    if (emlNm && (state.lists.bEml.includes(emlNm) || isSh(emlNm))) {
+    if (emlNm && (state.lists.bEm.includes(emlNm) || isSh(emlNm))) {
       drop = true;
       return true;
     }
@@ -240,8 +272,8 @@ function skipC(card, state) {
           addIt(state.lists.wNo, uNo, state);
         }
       }
-      if (emlNm && !state.lists.wEml.includes(emlNm)) {
-        addIt(hitAd ? state.lists.bEml : state.lists.wEml, emlNm, state);
+      if (emlNm && !state.lists.wEm.includes(emlNm)) {
+        addIt(hitAd ? state.lists.bEm : state.lists.wEm, emlNm, state);
       }
       if (hitAd) { drop = true; return true; }
     }
@@ -292,7 +324,7 @@ var rts = {
   guide: {
     m: Zr,
     fn: function(msgIn, state) {
-      var hid = ["SPunlimited"].concat(state.upOn ? ["FEuploads"] : [], state.shOn ? ["FEshorts"] : []);
+      var hid = ["SPunlimited"].concat(state.uOn ? ["FEuploads"] : [], state.sOn ? ["FEshorts"] : []);
       var modOk = false;
       walkO(msgIn, "rendererItems", function(box) {
         if (!Array.isArray(box.rendererItems)) return false;
@@ -407,10 +439,10 @@ function start() {
   } catch (_) { bufIn = null; }
   if (!bufIn || !bufIn.byteLength) return endFn(null);
 
-  var state = getCf();
+  var state = syncCfg("load");
   var msgIn = route.m.fromBinary(bufIn);
   var res = route.fn(msgIn, state);
-  putCf(state);
+  syncCfg("save", state);
 
   endFn(res.modOk ? route.m.toBinary(msgIn) : null);
 }
