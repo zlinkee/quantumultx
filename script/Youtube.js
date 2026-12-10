@@ -18,393 +18,400 @@ var wr=class extends m{constructor(){super("youtube.ump.encrypted.OnesieInnertub
 
 // 处理修改
 var uc = g(h(), 1), rc = g(h(), 1);
-const APP_ID = "YTubeBlock";
-const DEFAULT_BUCKETS = {
-  whiteNo: [],
-  blackNo: [],
-  whiteEml: [],
-  blackEml: ["inline_injection_entrypoint_layout.eml"]
+var cfgId = "YTubeBlock";
+var defs = {
+  wNo: [],
+  bNo: [],
+  wEml: [],
+  bEml: ["inline_injection_entrypoint_layout.eml"]
 };
-const BUCKET_SPECS = [
-  ["whiteNo", "白名单编号", true],
-  ["blackNo", "黑名单编号", true],
-  ["whiteEml", "白名单模板", false],
-  ["blackEml", "黑名单模板", false]
+var rules = [
+  ["wNo", "白名单编号", 1],
+  ["bNo", "黑名单编号", 1],
+  ["wEml", "白名单模板", 0],
+  ["bEml", "黑名单模板", 0]
 ];
-const PAGEAD_BYTES = [112, 97, 103, 101, 97, 100];
+var adTag = [112, 97, 103, 101, 97, 100];
+var adSub = [103, 111, 111, 103, 108, 101, 97, 100, 115];
 
-const proxyEnv = {
-  getRequestUrl() {
-    try { return typeof $request !== "undefined" ? ($request?.url ?? "") : ""; } catch (_) { return ""; }
-  },
-  getResponseBytes() {
-    try {
-      const raw = typeof $response !== "undefined" ? $response?.bodyBytes : null;
-      if (!raw) return null;
-      if (raw instanceof Uint8Array) return raw;
-      if (raw instanceof ArrayBuffer) return new Uint8Array(raw);
-      return ArrayBuffer.isView(raw) ? new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength) : null;
-    } catch (_) { return null; }
-  },
-  readPref(key) {
-    try { return typeof $prefs?.valueForKey === "function" ? $prefs.valueForKey(key) : undefined; } catch (_) { return undefined; }
-  },
-  writePref(key, val) {
-    try { if (typeof $prefs?.setValueForKey === "function") $prefs.setValueForKey(val, key); } catch (_) {}
-  },
-  commit(bytes) {
-    try {
-      if (typeof $done !== "function") return;
-      if (!bytes) return $done({});
-      const buf = bytes instanceof ArrayBuffer ? bytes : ArrayBuffer.isView(bytes) ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : null;
-      $done(buf ? { bodyBytes: buf } : {});
-    } catch (_) {}
-  }
-};
-
-function parseToggle(val, defaultVal = true) {
-  if (typeof val === "boolean") return val;
+function getSw(val, defOn) {
   if (typeof val === "string") {
-    const s = val.trim();
-    if (s === "打开" || s.toLowerCase() === "true") return true;
-    if (s === "关闭" || s.toLowerCase() === "false") return false;
+    var txt = val.trim();
+    if (txt === "打开") return true;
+    if (txt === "关闭") return false;
   }
-  return defaultVal;
+  return defOn;
 }
 
-function formatToggle(val) {
-  return val ? "打开" : "关闭";
+function setSw(on) {
+  return on ? "打开" : "关闭";
 }
 
-function dedupeValues(items, numeric) {
-  if (!Array.isArray(items)) return [];
-  const seen = new Set(), out = [];
-  for (const item of items) {
-    if (numeric) {
-      const n = Number(item);
-      if (Number.isInteger(n) && !seen.has(n)) { seen.add(n); out.push(n); }
+function dedup(arr, isNum) {
+  if (!Array.isArray(arr)) return [];
+  var seen = new Set(), out = [];
+  for (var i = 0; i < arr.length; i++) {
+    var item = arr[i];
+    if (isNum) {
+      var num = Number(item);
+      if (Number.isInteger(num) && !seen.has(num)) { seen.add(num); out.push(num); }
     } else {
-      const s = String(item ?? "").trim();
-      if (s && !seen.has(s)) { seen.add(s); out.push(s); }
+      var str = String(item ?? "").trim();
+      if (str && !seen.has(str)) { seen.add(str); out.push(str); }
     }
   }
   return out;
 }
 
-function parseEntryList(raw, numeric) {
-  if (!raw || raw === "[]") return [];
-  const inner = String(raw).replace(/^\[|\]$/g, "").trim();
-  if (!inner) return [];
-  return dedupeValues(inner.split(","), numeric);
+function split(rawIn, isNum) {
+  if (!rawIn || rawIn === "[]") return [];
+  var body = String(rawIn).replace(/^\[|\]$/g, "").trim();
+  if (!body) return [];
+  return dedup(body.split(","), isNum);
 }
 
-function appendUnique(list, val, ctx) {
+function addIt(list, val, state) {
   if (val === undefined || val === null || val === "" || list.includes(val)) return;
   list.push(val);
-  ctx.dirty = true;
+  state.dirty = 1;
 }
 
-function hydrateRules() {
-  const raw = proxyEnv.readPref(APP_ID);
-  let source, dirty = false;
+function getCf() {
+  var rawIn;
+  try { rawIn = typeof $prefs?.valueForKey === "function" ? $prefs.valueForKey(cfgId) : undefined; } catch (_) { rawIn = undefined; }
 
-  if (!raw) {
-    dirty = true;
-    source = {
+  var srcObj, dirty = 0;
+  if (!rawIn) {
+    dirty = 1;
+    srcObj = {
       "屏蔽上传": true,
       "屏蔽短视频": false,
-      ...Object.fromEntries(BUCKET_SPECS.map(([k]) => [k, [...DEFAULT_BUCKETS[k]]]))
+      ...Object.fromEntries(rules.map(function(it) { return [it[0], [...defs[it[0]]]]; }))
     };
-  } else if (String(raw).trim().startsWith("{")) {
-    try { source = JSON.parse(String(raw).trim()); } catch (_) { source = {}; }
+  } else if (String(rawIn).trim().startsWith("{")) {
+    try { srcObj = JSON.parse(String(rawIn).trim()); } catch (_) { srcObj = {}; }
   } else {
-    const map = {}, labelKey = Object.fromEntries(BUCKET_SPECS.map(([k, zh]) => [zh, k]));
-    let activeKey = null;
-    for (const line of String(raw).split(/\r?\n/)) {
-      const s = line.trim();
-      if (!s) { activeKey = null; continue; }
-      if (Object.prototype.hasOwnProperty.call(labelKey, s)) { activeKey = labelKey[s]; map[activeKey] ??= ""; continue; }
-      const colon = s.indexOf(":");
-      if (colon !== -1) { activeKey = null; const k = s.slice(0, colon).trim(), v = s.slice(colon + 1).trim(); if (k) map[k] = v; continue; }
-      if (activeKey) map[activeKey] = map[activeKey] ? `${map[activeKey]},${s}` : s;
+    var kvMap = {}, cnMap = Object.fromEntries(rules.map(function(it) { return [it[1], it[0]]; }));
+    var curKey = null;
+    var lines = String(rawIn).split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var txt = lines[i].trim();
+      if (!txt) { curKey = null; continue; }
+      if (Object.prototype.hasOwnProperty.call(cnMap, txt)) { curKey = cnMap[txt]; kvMap[curKey] ??= ""; continue; }
+      var upHit = txt.match(/屏蔽上传\s*:\s*([^\s/]+)/);
+      var shHit = txt.match(/屏蔽短视频\s*:\s*([^\s/]+)/);
+      if (upHit || shHit) {
+        curKey = null;
+        if (upHit) kvMap["屏蔽上传"] = upHit[1].trim();
+        if (shHit) kvMap["屏蔽短视频"] = shHit[1].trim();
+        continue;
+      }
+      var pos = txt.indexOf(":");
+      if (pos !== -1) { curKey = null; var key = txt.slice(0, pos).trim(), val = txt.slice(pos + 1).trim(); if (key) kvMap[key] = val; continue; }
+      if (curKey) kvMap[curKey] = kvMap[curKey] ? `${kvMap[curKey]},${txt}` : txt;
     }
-    source = {
-      "屏蔽上传": parseToggle(map["屏蔽上传"], true),
-      "屏蔽短视频": parseToggle(map["屏蔽短视频"], false)
+    srcObj = {
+      "屏蔽上传": getSw(kvMap["屏蔽上传"], true),
+      "屏蔽短视频": getSw(kvMap["屏蔽短视频"], false)
     };
-    for (const [k, zh, numeric] of BUCKET_SPECS) {
-      const v = k in map ? map[k] : map[zh];
-      source[k] = v !== undefined ? parseEntryList(v, numeric) : [...DEFAULT_BUCKETS[k]];
+    for (var j = 0; j < rules.length; j++) {
+      var r = rules[j];
+      var v = r[0] in kvMap ? kvMap[r[0]] : kvMap[r[1]];
+      srcObj[r[0]] = v !== undefined ? split(v, r[2]) : [...defs[r[0]]];
     }
   }
 
-  const buckets = {};
-  for (const [k, , numeric] of BUCKET_SPECS) {
-    buckets[k] = Array.isArray(source?.[k]) ? dedupeValues(source[k], numeric) : [...DEFAULT_BUCKETS[k]];
+  var lists = {};
+  for (var k = 0; k < rules.length; k++) {
+    var rk = rules[k][0], rn = rules[k][2];
+    lists[rk] = Array.isArray(srcObj?.[rk]) ? dedup(srcObj[rk], rn) : [...defs[rk]];
   }
 
   return {
-    blockUpload: parseToggle(source?.["屏蔽上传"], true),
-    blockShorts: parseToggle(source?.["屏蔽短视频"], false),
-    buckets,
-    onesie: {},
-    dirty
+    upOn: typeof srcObj?.["屏蔽上传"] === "boolean" ? srcObj["屏蔽上传"] : getSw(srcObj?.["屏蔽上传"], true),
+    shOn: typeof srcObj?.["屏蔽短视频"] === "boolean" ? srcObj["屏蔽短视频"] : getSw(srcObj?.["屏蔽短视频"], false),
+    lists: lists,
+    oneCf: {},
+    dirty: dirty
   };
 }
 
-function persistRules(ctx) {
-  if (!ctx?.dirty) return;
-  const lines = [
-    "配置设置",
-    "",
-    `屏蔽上传:${formatToggle(ctx.blockUpload)}`,
-    `屏蔽短视频:${formatToggle(ctx.blockShorts)}`,
+function putCf(state) {
+  if (!state?.dirty) return;
+  var lines = [
+    `屏蔽上传:${setSw(state.upOn)} / 屏蔽短视频:${setSw(state.shOn)}`,
     ""
   ];
-
-  for (let i = 0; i < BUCKET_SPECS.length; i++) {
-    const [k, zh] = BUCKET_SPECS[i];
-    const arr = ctx.buckets[k] ?? [];
-    lines.push(zh);
-    if (arr.length > 0) {
-      lines.push(arr.join(","));
-    }
-    if (i < BUCKET_SPECS.length - 1) {
-      lines.push("");
-    }
+  for (var i = 0; i < rules.length; i++) {
+    var key = rules[i][0], cn = rules[i][1];
+    var list = state.lists[key] ?? [];
+    lines.push(cn);
+    if (list.length > 0) lines.push(list.join(","));
+    if (i < rules.length - 1) lines.push("");
   }
-
-  proxyEnv.writePref(APP_ID, lines.join("\n"));
-  ctx.dirty = false;
+  try {
+    if (typeof $prefs?.setValueForKey === "function") $prefs.setValueForKey(lines.join("\n"), cfgId);
+  } catch (_) {}
+  state.dirty = 0;
 }
 
-function scanPageAd(bytes) {
-  if (!(bytes instanceof Uint8Array) || bytes.length < 1000) return false;
-  const end = bytes.length - PAGEAD_BYTES.length;
-  const [b0, b1, b2, b3, b4, b5] = PAGEAD_BYTES;
-  for (let i = 0; i <= end; i++) {
-    if (bytes[i] === b0 && bytes[i + 1] === b1 && bytes[i + 2] === b2 && bytes[i + 3] === b3 && bytes[i + 4] === b4 && bytes[i + 5] === b5) {
-      return true;
+function walkO(root, keyNm, fn) {
+  if (!root || typeof root !== "object") return;
+  var stack = [root], seen = new Set();
+  while (stack.length) {
+    var cur = stack.pop();
+    if (!cur || typeof cur !== "object" || ArrayBuffer.isView(cur) || cur instanceof ArrayBuffer || seen.has(cur)) continue;
+    seen.add(cur);
+    var keys = Object.keys(cur);
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      if (key === keyNm && fn(cur)) return;
+      var val = cur[key];
+      if (val && typeof val === "object" && !seen.has(val)) stack.push(val);
     }
+  }
+}
+
+function matchPat(buf, pat) {
+  if (!(buf instanceof Uint8Array) || buf.length < pat.length) return false;
+  var end = buf.length - pat.length;
+  for (var i = 0; i <= end; i++) {
+    var ok = true;
+    for (var j = 0; j < pat.length; j++) {
+      if (buf[i + j] !== pat[j]) { ok = false; break; }
+    }
+    if (ok) return true;
   }
   return false;
 }
 
-function traverseField(root, targetKey, callback) {
-  if (!root || typeof root !== "object") return;
-  const stack = [root], visited = new Set();
-  while (stack.length) {
-    const curr = stack.pop();
-    if (!curr || typeof curr !== "object" || ArrayBuffer.isView(curr) || curr instanceof ArrayBuffer || visited.has(curr)) continue;
-    visited.add(curr);
-    for (const key of Object.keys(curr)) {
-      if (key === targetKey && callback(curr)) return;
-      const val = curr[key];
-      if (val && typeof val === "object" && !visited.has(val)) stack.push(val);
-    }
-  }
+function hasAd(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.length < 100) return false;
+  return matchPat(bytes, adTag) || matchPat(bytes, adSub);
 }
 
-function enhancePlayer(player) {
-  if (!player || typeof player !== "object") return false;
-  if (Array.isArray(player.adPlacements) && player.adPlacements.length) player.adPlacements.length = 0;
-  if (Array.isArray(player.adSlots) && player.adSlots.length) player.adSlots.length = 0;
-  if (player.playbackTracking) delete player.playbackTracking.pageadViewthroughconversion;
-  player.playabilityStatus ??= {};
-  player.playabilityStatus.pictureInPictureRender = me.create({ pictureInPictureAbility: { active: true, f4: 0, f6: 0, f8: 1 } });
-  player.playabilityStatus.backgroundPlayerRender = ge.create({ backgroundAbility: { active: true } });
+function skipC(card, state) {
+  var isSh = function(eml) {
+    var clean = String(eml ?? "").split("|")[0].trim();
+    return clean === "shorts_shelf.eml-fe" || /shorts(?!_pivot_item)/i.test(clean);
+  };
+
+  var topEm = "";
+  walkO(card, "renderInfo", function(box) {
+    var raw = box?.renderInfo?.layoutRender?.eml;
+    if (typeof raw === "string" && raw) { topEm = raw.split("|")[0].trim(); return true; }
+    return false;
+  });
+  if (topEm && isSh(topEm)) return true;
+
+  var extra = d.list(card) ?? [];
+  for (var i = 0; i < extra.length; i++) {
+    var ext = extra[i], noVal = ext?.no;
+    if (noVal !== undefined && state.lists.wNo.includes(noVal)) continue;
+    if (noVal !== undefined && state.lists.bNo.includes(noVal)) return true;
+    var hit = hasAd(ext?.data);
+    addIt(hit ? state.lists.bNo : state.lists.wNo, noVal, state);
+    if (hit) return true;
+  }
+
+  var drop = false;
+  walkO(card, "renderInfo", function(box) {
+    var emlNm = box?.renderInfo?.layoutRender?.eml?.split("|")?.[0]?.trim() ?? "";
+    if (emlNm && (state.lists.bEml.includes(emlNm) || isSh(emlNm))) {
+      drop = true;
+      return true;
+    }
+    var vcObj = box?.videoInfo?.videoContext?.videoContent;
+    if (vcObj) {
+      var list = d.list(vcObj) ?? [];
+      var hitAd = false;
+      for (var j = 0; j < list.length; j++) {
+        var uItem = list[j];
+        var uNo = uItem?.no;
+        if (uNo !== undefined && state.lists.bNo.includes(uNo)) { hitAd = true; break; }
+        if (hasAd(uItem?.data)) {
+          hitAd = true;
+          addIt(state.lists.bNo, uNo, state);
+          break;
+        }
+        if (uNo !== undefined && !state.lists.wNo.includes(uNo)) {
+          addIt(state.lists.wNo, uNo, state);
+        }
+      }
+      if (emlNm && !state.lists.wEml.includes(emlNm)) {
+        addIt(hitAd ? state.lists.bEml : state.lists.wEml, emlNm, state);
+      }
+      if (hitAd) { drop = true; return true; }
+    }
+    return false;
+  });
+  return drop;
+}
+
+function clean(root, state) {
+  var modOk = false;
+  walkO(root, "richItemContents", function(box) {
+    var list = box.richItemContents;
+    if (!Array.isArray(list)) return false;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (skipC(list[i], state)) { list.splice(i, 1); modOk = true; }
+    }
+    return false;
+  });
+  return modOk;
+}
+
+function patch(play) {
+  if (!play || typeof play !== "object") return false;
+  if (Array.isArray(play.adPlacements) && play.adPlacements.length) play.adPlacements.length = 0;
+  if (Array.isArray(play.adSlots) && play.adSlots.length) play.adSlots.length = 0;
+  if (play.playbackTracking) delete play.playbackTracking.pageadViewthroughconversion;
+  play.playabilityStatus ??= {};
+  play.playabilityStatus.pictureInPictureRender = me.create({ pictureInPictureAbility: { active: true, f4: 0, f6: 0, f8: 1 } });
+  play.playabilityStatus.backgroundPlayerRender = ge.create({ backgroundAbility: { active: true } });
   return true;
 }
 
-function isShortsEml(eml) {
-  const clean = String(eml ?? "").split("|")[0].trim();
-  return clean === "shorts_shelf.eml-fe" || /shorts(?!_pivot_item)/i.test(clean);
-}
-
-function extractCardEml(card) {
-  let found = "";
-  traverseField(card, "renderInfo", holder => {
-    const rawEml = holder?.renderInfo?.layoutRender?.eml;
-    if (typeof rawEml === "string" && rawEml) {
-      found = rawEml.split("|")[0].trim();
-      return true;
-    }
-    return false;
-  });
-  return found;
-}
-
-function isBlockedCard(card, ctx) {
-  const eml = extractCardEml(card);
-
-  if (eml && isShortsEml(eml)) {
-    return true;
-  }
-
-  const ext = d.list(card)?.[0];
-  if (ext) {
-    const no = ext.no;
-    if (ctx.buckets.whiteNo.includes(no)) return false;
-    if (ctx.buckets.blackNo.includes(no)) return true;
-    const hit = scanPageAd(ext.data);
-    appendUnique(hit ? ctx.buckets.blackNo : ctx.buckets.whiteNo, no, ctx);
-    return hit;
-  }
-
-  let blocked = false;
-  traverseField(card, "renderInfo", holder => {
-    const currentEml = holder.renderInfo?.layoutRender?.eml?.split("|")?.[0]?.trim() ?? "";
-    if (ctx.buckets.whiteEml.includes(currentEml)) {
-      blocked = false;
-    } else if (
-      ctx.buckets.blackEml.includes(currentEml) ||
-      isShortsEml(currentEml)
-    ) {
-      blocked = true;
-    } else {
-      const vc = holder?.videoInfo?.videoContext?.videoContent;
-      if (vc) {
-        blocked = d.list(vc)?.some(u => scanPageAd(u.data)) ?? false;
-        if (currentEml) {
-          appendUnique(blocked ? ctx.buckets.blackEml : ctx.buckets.whiteEml, currentEml, ctx);
-        }
-      }
-    }
-    return true;
-  });
-  return blocked;
-}
-
-function purgeFeedCards(container, ctx) {
-  let changed = false;
-  traverseField(container, "richItemContents", holder => {
-    const list = holder.richItemContents;
-    if (!Array.isArray(list)) return false;
-    for (let i = list.length - 1; i >= 0; i--) {
-      if (isBlockedCard(list[i], ctx)) { list.splice(i, 1); changed = true; }
-    }
-    return false;
-  });
-  return changed;
-}
-
-const ROUTE_TABLE = {
-  browse: {
-    model: qr,
-    apply: (msg, ctx) => ({ modified: purgeFeedCards(msg, ctx) })
-  },
-  next: {
-    model: re,
-    apply: (msg, ctx) => ({ modified: purgeFeedCards(msg, ctx) })
-  },
-  player: {
-    model: oe,
-    apply: msg => ({ modified: enhancePlayer(msg) })
-  },
-  search: {
-    model: Yr,
-    apply: (msg, ctx) => ({ modified: purgeFeedCards(msg, ctx) })
-  },
+var rts = {
+  browse: { m: qr, fn: function(msgIn, state) { return { modOk: clean(msgIn, state) }; } },
+  next: { m: re, fn: function(msgIn, state) { return { modOk: clean(msgIn, state) }; } },
+  search: { m: Yr, fn: function(msgIn, state) { return { modOk: clean(msgIn, state) }; } },
+  player: { m: oe, fn: function(msgIn) { return { modOk: patch(msgIn) }; } },
   reel_watch_sequence: {
-    model: zr,
-    apply: msg => {
-      let modified = false;
-      for (let i = (msg.entries?.length ?? 0) - 1; i >= 0; i--) {
-        if (msg.entries[i].command?.reelWatchEndpoint?.adClientParams?.isAd) { msg.entries.splice(i, 1); modified = true; }
+    m: zr,
+    fn: function(msgIn) {
+      var modOk = false;
+      for (var i = (msgIn.entries?.length ?? 0) - 1; i >= 0; i--) {
+        if (msgIn.entries[i].command?.reelWatchEndpoint?.adClientParams?.isAd) { msgIn.entries.splice(i, 1); modOk = true; }
       }
-      return { modified };
+      return { modOk: modOk };
     }
   },
   guide: {
-    model: Zr,
-    apply: (msg, ctx) => {
-      const hidden = ["SPunlimited", ...(ctx.blockUpload ? ["FEuploads"] : []), ...(ctx.blockShorts ? ["FEshorts"] : [])];
-      let modified = false;
-      traverseField(msg, "rendererItems", holder => {
-        if (!Array.isArray(holder.rendererItems)) return false;
-        for (let i = holder.rendererItems.length - 1; i >= 0; i--) {
-          const item = holder.rendererItems[i];
-          const bid = item?.iconRender?.browseId ?? item?.labelRender?.browseId;
-          if (bid && hidden.includes(bid)) { holder.rendererItems.splice(i, 1); modified = true; }
+    m: Zr,
+    fn: function(msgIn, state) {
+      var hid = ["SPunlimited"].concat(state.upOn ? ["FEuploads"] : [], state.shOn ? ["FEshorts"] : []);
+      var modOk = false;
+      walkO(msgIn, "rendererItems", function(box) {
+        if (!Array.isArray(box.rendererItems)) return false;
+        for (var i = box.rendererItems.length - 1; i >= 0; i--) {
+          var item = box.rendererItems[i];
+          var bid = item?.iconRender?.browseId ?? item?.labelRender?.browseId;
+          if (bid && hid.includes(bid)) { box.rendererItems.splice(i, 1); modOk = true; }
         }
         return false;
       });
-      return { modified };
+      return { modOk: modOk };
     }
   },
   get_setting: {
-    model: Qr,
-    apply: msg => {
-      if (!Array.isArray(msg?.settingItems)) return { modified: false };
-      traverseField(msg.settingItems, "categoryId", cat => {
+    m: Qr,
+    fn: function(msgIn) {
+      if (!Array.isArray(msgIn?.settingItems)) return { modOk: false };
+      var modOk = false;
+      walkO(msgIn.settingItems, "categoryId", function(cat) {
         if (cat.categoryId === 10135 && Array.isArray(cat.subSettings)) {
-          cat.subSettings.push(Re.create({
-            settingBooleanRenderer: {
-              itemId: 0,
-              enableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: true } } },
-              disableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: false } } }
-            }
-          }));
+          var hasIt = cat.subSettings.some(function(sub) {
+            return sub?.settingBooleanRenderer?.enableServiceEndpoint?.setClientSettingEndpoint?.settingData?.clientSettingEnum?.item === 151;
+          });
+          if (!hasIt) {
+            cat.subSettings.push(Re.create({
+              settingBooleanRenderer: {
+                itemId: 0,
+                enableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: true } } },
+                disableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: false } } }
+              }
+            }));
+            modOk = true;
+          }
         }
+        return false;
       });
-      msg.settingItems.push(_.create({
-        backgroundPlayBackSettingRenderer: { backgroundPlayback: true, download: true, downloadQualitySelection: true, smartDownload: true, icon: { iconType: 1093 } }
-      }));
-      return { modified: true };
+      if (!msgIn.settingItems.some(function(item) { return Boolean(item?.backgroundPlayBackSettingRenderer); })) {
+        msgIn.settingItems.push(_.create({
+          backgroundPlayBackSettingRenderer: { backgroundPlayback: true, download: true, downloadQualitySelection: true, smartDownload: true, icon: { iconType: 1093 } }
+        }));
+        modOk = true;
+      }
+      return { modOk: modOk };
     }
   },
   get_watch: {
-    model: ei,
-    apply: (msg, ctx) => {
-      if (!Array.isArray(msg?.contents)) return { modified: false };
-      for (const part of msg.contents) {
-        if (part.player) enhancePlayer(part.player);
-        if (part.next) purgeFeedCards(part.next, ctx);
+    m: ei,
+    fn: function(msgIn, state) {
+      if (!Array.isArray(msgIn?.contents)) return { modOk: false };
+      for (var i = 0; i < msgIn.contents.length; i++) {
+        var part = msgIn.contents[i];
+        if (part.player) patch(part.player);
+        if (part.next) clean(part.next, state);
       }
-      return { modified: msg.contents.length > 0 };
+      return { modOk: msgIn.contents.length > 0 };
     }
   },
   config: {
-    model: kr,
-    apply: (msg, ctx) => {
-      const hot = msg.responseContext?.globalConfigGroup?.hotConfigGroup?.mediaHotConfig?.onesieHotConfig;
-      if (!hot?.clientKey?.length || !hot?.encryptKey?.length) return { modified: false };
-      const ck = Q(hot.clientKey), ek = Q(hot.encryptKey), prev = ctx.onesie.youtube;
-      if (prev?.clientKey === ck && prev?.encryptKey === ek) return { modified: false };
-      ctx.onesie.youtube = { clientKey: ck, encryptKey: ek };
-      return { modified: false };
+    m: kr,
+    fn: function(msgIn, state) {
+      var hotCf = msgIn.responseContext?.globalConfigGroup?.hotConfigGroup?.mediaHotConfig?.onesieHotConfig;
+      if (!hotCf?.clientKey?.length || !hotCf?.encryptKey?.length) return { modOk: false };
+      var ckVal = Q(hotCf.clientKey), ekVal = Q(hotCf.encryptKey), preCf = state.oneCf.youtube;
+      if (preCf?.clientKey === ckVal && preCf?.encryptKey === ekVal) return { modOk: false };
+      state.oneCf.youtube = { clientKey: ckVal, encryptKey: ekVal };
+      return { modOk: false };
     }
   }
 };
 
-function matchEndpoint(url) {
-  const clean = String(url || "").split(/[?#]/)[0];
-  if (!clean) return null;
-  for (const [path, handler] of Object.entries(ROUTE_TABLE)) {
-    const idx = clean.indexOf(path);
+function pickR(urlIn) {
+  var path = String(urlIn || "").split(/[?#]/)[0];
+  if (!path) return null;
+  var entries = Object.entries(rts);
+  for (var i = 0; i < entries.length; i++) {
+    var name = entries[i][0], route = entries[i][1];
+    var idx = path.indexOf(name);
     if (idx === -1) continue;
-    const before = idx === 0 || !/[a-zA-Z0-9_]/.test(clean[idx - 1]);
-    const afterIdx = idx + path.length;
-    const after = afterIdx >= clean.length || !/[a-zA-Z0-9_]/.test(clean[afterIdx]);
-    if (before && after) return handler;
+    var lOk = idx === 0 || !/[a-zA-Z0-9_]/.test(path[idx - 1]);
+    var rPos = idx + name.length;
+    var rOk = rPos >= path.length || !/[a-zA-Z0-9_]/.test(path[rPos]);
+    if (lOk && rOk) return route;
   }
   return null;
 }
 
-function dispatchStream() {
-  const handler = matchEndpoint(proxyEnv.getRequestUrl());
-  if (!handler) return proxyEnv.commit(null);
-
-  const rawBytes = proxyEnv.getResponseBytes();
-  if (!rawBytes || !rawBytes.byteLength) return proxyEnv.commit(null);
-
-  const ctx = hydrateRules();
-  const message = handler.model.fromBinary(rawBytes);
-  const { modified } = handler.apply(message, ctx);
-  persistRules(ctx);
-
-  proxyEnv.commit(modified ? handler.model.toBinary(message) : null);
+function endFn(bytes) {
+  try {
+    if (typeof $done !== "function") return;
+    if (!bytes) return $done({});
+    var out = bytes instanceof ArrayBuffer
+      ? bytes
+      : ArrayBuffer.isView(bytes)
+        ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+        : null;
+    $done(out ? { bodyBytes: out } : {});
+  } catch (_) {}
 }
 
-try { dispatchStream(); } catch (_) { proxyEnv.commit(null); }
+function start() {
+  var urlIn = "";
+  try { urlIn = typeof $request !== "undefined" ? ($request?.url ?? "") : ""; } catch (_) { urlIn = ""; }
+  var route = pickR(urlIn);
+  if (!route) return endFn(null);
+
+  var bufIn = null;
+  try {
+    var raw = typeof $response !== "undefined" ? $response?.bodyBytes : null;
+    if (raw instanceof Uint8Array) bufIn = raw;
+    else if (raw instanceof ArrayBuffer) bufIn = new Uint8Array(raw);
+    else if (ArrayBuffer.isView(raw)) bufIn = new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
+  } catch (_) { bufIn = null; }
+  if (!bufIn || !bufIn.byteLength) return endFn(null);
+
+  var state = getCf();
+  var msgIn = route.m.fromBinary(bufIn);
+  var res = route.fn(msgIn, state);
+  putCf(state);
+
+  endFn(res.modOk ? route.m.toBinary(msgIn) : null);
+}
+
+try { start(); } catch (_) { endFn(null); }
 })();
