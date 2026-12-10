@@ -15,376 +15,338 @@ var wr=class extends m{constructor(){super("youtube.ump.encrypted.OnesieInnertub
 
 
 
-// 处理与修改
+// 处理
 var uc = g(h(), 1), rc = g(h(), 1);
 
-var G = class {
-  constructor(e) {
-    this.name = e ?? "";
-    this.init();
-  }
-  static getInstance(e) {
-    if (!G.instance) G.instance = new G(e);
-    return G.instance;
-  }
-  static transferBodyBytes(e, t) {
-    return e instanceof ArrayBuffer
-      ? t === "Uint8Array" ? new Uint8Array(e) : e
-      : e instanceof Uint8Array && t === "ArrayBuffer"
-      ? e.buffer.slice(e.byteOffset, e.byteLength + e.byteOffset)
-      : e;
-  }
-  createProxy(e) {
-    return new Proxy(e, {
-      get: (target, prop) => {
-        let val = target[prop];
-        return prop === "bodyBytes" ? G.transferBodyBytes(val, "Uint8Array") : val;
-      },
-      set: (target, prop, value) => {
-        target[prop] = prop === "bodyBytes" ? G.transferBodyBytes(value, "Uint8Array") : value;
-        return !0;
-      }
-    });
-  }
-  init() {
-    try {
-      this.request = this.createProxy($request);
-      this.response = this.createProxy($response);
-    } catch (e) {
-      console.log(String(e));
-    }
-  }
-  getVal(e) { return $prefs.valueForKey(e); }
-  setVal(e, t) { $prefs.setValueForKey(e, t); }
-  getJSON(e, t = {}) {
-    let n = this.getVal(e);
-    return n ? JSON.parse(n) : t;
-  }
-  setJSON(e, t) { this.setVal(JSON.stringify(e, null, 2), t); }
-  msg(e = this.name, t = "", n = "", i) { $notify(e, t, n, { "open-url": i ?? "" }); }
-  async fetch(e) {
-    return await new Promise(t => {
-      let n = { url: "", method: "GET" };
-      for (let [i, r] of Object.entries(e)) {
-        i === "id" ? n.sessionIndex = r : i === "bodyBytes" ? n.bodyBytes = G.transferBodyBytes(r, "ArrayBuffer") : n[i] = r;
-      }
-      e.bodyBytes && delete n.body;
-      $task.fetch(n).then(i => {
-        let r = { status: 200, headers: {} };
-        for (let [c, o] of Object.entries(i)) {
-          c === "sessionIndex" ? r.id = o : c === "bodyBytes" ? r.bodyBytes = G.transferBodyBytes(o, "Uint8Array") : c === "statusCode" ? r.status = o : r[c] = o;
-        }
-        t(r);
-      });
-    });
-  }
-  done(e) {
-    let t = e.response ?? e, n = {};
-    for (let [i, r] of Object.entries(t)) {
-      i === "status" ? n.status = `HTTP/1.1 ${r}` : i === "bodyBytes" ? n.bodyBytes = G.transferBodyBytes(r, "ArrayBuffer") : n[i] = r;
-    }
-    $done(n);
-  }
-  exit() { $done({}); }
-  reject() { $done(); }
-  decodeParams(e) { return e; }
-};
-
-var oc = g(h(), 1), fe = { config: "", advertiseInfo: "YouTubeBlock" }, xr = { video: "youtube" };
-var F = G.getInstance("YouTube");
-function Wr() { return xr.video; }
-
-var pc = g(h(), 1);
-function _s(l) {
-  return {
-    blockUpload: typeof l?.["屏蔽上传"] == "boolean" ? l["屏蔽上传"] : !0,
-    blockShorts: typeof l?.["屏蔽短视频"] == "boolean" ? l["屏蔽短视频"] : !0
-  };
-}
-function ai(l) { return _s(l); }
-
-var gc = g(h(), 1), oi = "1.0";
-
-var AD_LIST_DEFAULTS = {
+const APP_ID = "YouTubeBlock";
+const DEFAULT_BUCKETS = {
   whiteNo: [],
   blackNo: [],
   whiteEml: [],
   blackEml: ["inline_injection_entrypoint_layout.eml"]
 };
-
-var AD_SECTIONS = [
-  { key: "whiteNo", zh: "白名单编号" },
-  { key: "blackNo", zh: "黑名单编号" },
-  { key: "whiteEml", zh: "白名单模板" },
-  { key: "blackEml", zh: "黑名单模板" }
+const BUCKET_SPECS = [
+  ["whiteNo", "白名单编号", true],
+  ["blackNo", "黑名单编号", true],
+  ["whiteEml", "白名单模板", false],
+  ["blackEml", "黑名单模板", false]
 ];
+const PAGEAD_BYTES = [112, 97, 103, 101, 97, 100];
 
-function normalizeLists(src = {}, isNumber = false) {
-  let out = {};
-  for (let { key } of AD_SECTIONS) {
-    let raw = src[key];
-    if (!Array.isArray(raw)) {
-      out[key] = [...AD_LIST_DEFAULTS[key]];
+const proxyEnv = {
+  getRequestUrl() {
+    try { return typeof $request !== "undefined" ? ($request?.url ?? "") : ""; } catch (_) { return ""; }
+  },
+  getResponseBytes() {
+    try {
+      const raw = typeof $response !== "undefined" ? $response?.bodyBytes : null;
+      if (!raw) return null;
+      if (raw instanceof Uint8Array) return raw;
+      if (raw instanceof ArrayBuffer) return new Uint8Array(raw);
+      return ArrayBuffer.isView(raw) ? new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength) : null;
+    } catch (_) { return null; }
+  },
+  readPref(key) {
+    try { return typeof $prefs?.valueForKey === "function" ? $prefs.valueForKey(key) : undefined; } catch (_) { return undefined; }
+  },
+  writePref(key, val) {
+    try { if (typeof $prefs?.setValueForKey === "function") $prefs.setValueForKey(val, key); } catch (_) {}
+  },
+  commit(bytes) {
+    try {
+      if (typeof $done !== "function") return;
+      if (!bytes) return $done({});
+      const buf = bytes instanceof ArrayBuffer ? bytes : ArrayBuffer.isView(bytes) ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : null;
+      $done(buf ? { bodyBytes: buf } : {});
+    } catch (_) {}
+  }
+};
+
+function parseToggle(val) {
+  if (typeof val === "boolean") return val;
+  if (typeof val === "string") {
+    const s = val.trim().toLowerCase();
+    if (s === "true") return true;
+    if (s === "false") return false;
+  }
+  return true;
+}
+
+function dedupeValues(items, numeric) {
+  if (!Array.isArray(items)) return [];
+  const seen = new Set(), out = [];
+  for (const item of items) {
+    if (numeric) {
+      const n = Number(item);
+      if (Number.isInteger(n) && !seen.has(n)) { seen.add(n); out.push(n); }
     } else {
-      out[key] = isNumber ? raw.map(Number).filter(n => !Number.isNaN(n)) : [...raw];
+      const s = String(item ?? "").trim();
+      if (s && !seen.has(s)) { seen.add(s); out.push(s); }
     }
   }
   return out;
 }
 
-function Gi() {
-  return {
-    "屏蔽上传": !0,
-    "屏蔽短视频": !0,
-    version: oi,
-    ...normalizeLists(),
-    dirty: !1
-  };
+function parseEntryList(raw, numeric) {
+  if (!raw || raw === "[]") return [];
+  const inner = String(raw).replace(/^\[|\]$/g, "").trim();
+  if (!inner) return [];
+  return dedupeValues(inner.split(","), numeric);
 }
 
-function parseAdvertiseText(l) {
-  let e = l.trim();
-  if (e.startsWith("{")) return JSON.parse(e);
-  let t = {}, sectionMap = {}, currentSection = null;
-  for (let { key, zh } of AD_SECTIONS) sectionMap[zh] = key;
+function appendUnique(list, val, ctx) {
+  if (val === undefined || val === null || val === "" || list.includes(val)) return;
+  list.push(val);
+  ctx.dirty = true;
+}
 
-  for (let n of l.split(/\r?\n/)) {
-    let line = n.trim();
-    if (!line) { currentSection = null; continue; }
-    if (sectionMap[line]) {
-      currentSection = sectionMap[line];
-      if (!(currentSection in t)) t[currentSection] = "";
-      continue;
+function hydrateRules() {
+  const raw = proxyEnv.readPref(APP_ID);
+  let source, dirty = false;
+
+  if (!raw) {
+    dirty = true;
+    source = { "屏蔽上传": true, "屏蔽短视频": true, ...Object.fromEntries(BUCKET_SPECS.map(([k]) => [k, [...DEFAULT_BUCKETS[k]]])) };
+  } else if (String(raw).trim().startsWith("{")) {
+    try { source = JSON.parse(String(raw).trim()); } catch (_) { source = {}; }
+  } else {
+    const map = {}, labelKey = Object.fromEntries(BUCKET_SPECS.map(([k, zh]) => [zh, k]));
+    let activeKey = null;
+    for (const line of String(raw).split(/\r?\n/)) {
+      const s = line.trim();
+      if (!s) { activeKey = null; continue; }
+      if (Object.prototype.hasOwnProperty.call(labelKey, s)) { activeKey = labelKey[s]; map[activeKey] ??= ""; continue; }
+      const colon = s.indexOf(":");
+      if (colon !== -1) { activeKey = null; const k = s.slice(0, colon).trim(), v = s.slice(colon + 1).trim(); if (k) map[k] = v; continue; }
+      if (activeKey) map[activeKey] = map[activeKey] ? `${map[activeKey]},${s}` : s;
     }
-    let i = line.indexOf(":");
-    if (i !== -1) {
-      currentSection = null;
-      let r = line.slice(0, i).trim(), c = line.slice(i + 1).trim();
-      r && (t[r] = c);
-      continue;
-    }
-    if (currentSection) {
-      t[currentSection] = t[currentSection] ? `${t[currentSection]},${line}` : line;
+    source = { "屏蔽上传": parseToggle(map["屏蔽上传"]), "屏蔽短视频": parseToggle(map["屏蔽短视频"]) };
+    for (const [k, zh, numeric] of BUCKET_SPECS) {
+      const v = k in map ? map[k] : map[zh];
+      source[k] = v !== undefined ? parseEntryList(v, numeric) : [...DEFAULT_BUCKETS[k]];
     }
   }
 
-  let b = (n, i) => n === "true" ? true : n === "false" ? false : i;
-  let p = (n, num = false) => {
-    if (!n || n === "[]") return [];
-    let r = n.replace(/^\[|\]$/g, "").trim();
-    if (!r) return [];
-    let arr = r.split(",").map(c => c.trim()).filter(Boolean);
-    return num ? arr.map(Number).filter(x => !Number.isNaN(x)) : arr;
-  };
-
-  let parsed = {};
-  for (let { key, zh } of AD_SECTIONS) {
-    let val = t[key] !== undefined ? t[key] : t[zh];
-    parsed[key] = val !== undefined ? p(val, key.endsWith("No")) : [...AD_LIST_DEFAULTS[key]];
+  const buckets = {};
+  for (const [k, , numeric] of BUCKET_SPECS) {
+    buckets[k] = Array.isArray(source?.[k]) ? dedupeValues(source[k], numeric) : [...DEFAULT_BUCKETS[k]];
   }
 
   return {
-    "屏蔽上传": b(t["屏蔽上传"], true),
-    "屏蔽短视频": b(t["屏蔽短视频"], true),
-    version: t.version || oi,
-    ...parsed
+    blockUpload: parseToggle(source?.["屏蔽上传"]),
+    blockShorts: parseToggle(source?.["屏蔽短视频"]),
+    buckets,
+    onesie: {},
+    dirty
   };
 }
 
-function formatAdvertiseText(l) {
-  let fmt = arr => Array.isArray(arr) && arr.length ? arr.join(",") : "";
-  let lines = [
-    "配置设置",
-    "",
-    "屏蔽上传:" + l["屏蔽上传"],
-    "屏蔽短视频:" + l["屏蔽短视频"],
-    ""
-  ];
-  for (let { key, zh } of AD_SECTIONS) {
-    lines.push(zh, fmt(l[key]), "");
+function persistRules(ctx) {
+  if (!ctx?.dirty) return;
+  const fmt = arr => (arr?.length ? arr.join(",") : "");
+  const text = ["配置设置", "", `屏蔽上传:${ctx.blockUpload}`, `屏蔽短视频:${ctx.blockShorts}`, "", ...BUCKET_SPECS.flatMap(([k, zh]) => [zh, fmt(ctx.buckets[k]), ""])].slice(0, -1).join("\n");
+  proxyEnv.writePref(APP_ID, text);
+  ctx.dirty = false;
+}
+
+function scanPageAd(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.length < 1000) return false;
+  const end = bytes.length - PAGEAD_BYTES.length;
+  const [b0, b1, b2, b3, b4, b5] = PAGEAD_BYTES;
+  for (let i = 0; i <= end; i++) {
+    if (bytes[i] === b0 && bytes[i + 1] === b1 && bytes[i + 2] === b2 && bytes[i + 3] === b3 && bytes[i + 4] === b4 && bytes[i + 5] === b5) {
+      return true;
+    }
   }
-  return lines.slice(0, -1).join("\n");
+  return false;
 }
 
-function si() {
-  let l = F.getVal(fe.advertiseInfo);
-  if (!l) {
-    let r = Gi();
-    return F.setVal(formatAdvertiseText(r), fe.advertiseInfo), { ...r, ..._s(r) };
-  }
-  let e = parseAdvertiseText(l), t = _s(e);
-  let lists = normalizeLists(e);
-  let n = {
-    "屏蔽上传": t.blockUpload,
-    "屏蔽短视频": t.blockShorts,
-    version: oi,
-    ...lists,
-    dirty: false
-  };
-  return { ...n, ...t };
-}
-
-function li(l) {
-  let e = _s(l);
-  let t = {
-    "屏蔽上传": e.blockUpload,
-    "屏蔽短视频": e.blockShorts,
-    version: oi,
-    ...normalizeLists(l)
-  };
-  F.setVal(formatAdvertiseText(t), fe.advertiseInfo);
-}
-
-var wc = g(h(), 1);
-function ci() { return F.getJSON(fe.config) ?? {}; }
-function ui(l) { F.setJSON(l, fe.config); }
-
-function Ni(l) {
-  l.adPlacements?.length && (l.adPlacements.length = 0);
-  l.adSlots?.length && (l.adSlots.length = 0);
-  delete l?.playbackTracking?.pageadViewthroughconversion;
-}
-
-function Si(l) {
-  let e = l.playabilityStatus;
-  e.pictureInPictureRender = me.create({ pictureInPictureAbility: { active: !0, f4: 0, f6: 0, f8: 1 } });
-  e.backgroundPlayerRender = ge.create({ backgroundAbility: { active: !0 } });
-}
-
-function ce(l, e, t) {
-  let n = l != null && typeof l == "object" ? [l] : [];
-  for (; n.length;) {
-    let i = n.pop();
-    for (let r of Object.keys(i)) {
-      if (r === e && t(i)) return;
-      i[r] != null && typeof i[r] == "object" && n.push(i[r]);
+function traverseField(root, targetKey, callback) {
+  if (!root || typeof root !== "object") return;
+  const stack = [root], visited = new Set();
+  while (stack.length) {
+    const curr = stack.pop();
+    if (!curr || typeof curr !== "object" || ArrayBuffer.isView(curr) || curr instanceof ArrayBuffer || visited.has(curr)) continue;
+    visited.add(curr);
+    for (const key of Object.keys(curr)) {
+      if (key === targetKey && callback(curr)) return;
+      const val = curr[key];
+      if (val && typeof val === "object" && !visited.has(val)) stack.push(val);
     }
   }
 }
 
-function Br(l) { Ni(l), Si(l); }
+function enhancePlayer(player) {
+  if (!player || typeof player !== "object") return false;
+  if (Array.isArray(player.adPlacements) && player.adPlacements.length) player.adPlacements.length = 0;
+  if (Array.isArray(player.adSlots) && player.adSlots.length) player.adSlots.length = 0;
+  if (player.playbackTracking) delete player.playbackTracking.pageadViewthroughconversion;
+  player.playabilityStatus ??= {};
+  player.playabilityStatus.pictureInPictureRender = me.create({ pictureInPictureAbility: { active: true, f4: 0, f6: 0, f8: 1 } });
+  player.playabilityStatus.backgroundPlayerRender = ge.create({ backgroundAbility: { active: true } });
+  return true;
+}
 
-function ni(l) {
-  if (l.length < 1e3) return !1;
-  let e = [112, 97, 103, 101, 97, 100], t = l.length, n = e.length, i = new Int32Array(256).fill(n + 1);
-  for (let c = 0; c < n; c++) i[e[c]] = n - c;
-  let r = 0;
-  for (; r <= t - n;) {
-    if (l[r] === e[0] && l[r + 1] === e[1] && l[r + 2] === e[2] && l[r + 3] === e[3] && l[r + 4] === e[4] && l[r + 5] === e[5]) return !0;
-    r += i[l[r + n]] || n + 1;
+function isBlockedCard(card, ctx) {
+  const ext = d.list(card)?.[0];
+  if (ext) {
+    const no = ext.no;
+    if (ctx.buckets.whiteNo.includes(no)) return false;
+    if (ctx.buckets.blackNo.includes(no)) return true;
+    const hit = scanPageAd(ext.data);
+    appendUnique(hit ? ctx.buckets.blackNo : ctx.buckets.whiteNo, no, ctx);
+    return hit;
   }
-  return !1;
-}
 
-function Ui(l) { return l ? d.list(l)?.some(t => ni(t.data)) ?? !1 : !1; }
-
-function Ei(l, e) {
-  let t = l.no;
-  if (e.whiteNo.includes(t)) return !1;
-  if (e.blackNo.includes(t)) return !0;
-  let n = ni(l.data);
-  return n ? e.blackNo.push(t) : e.whiteNo.push(t), e.dirty = !0, n;
-}
-
-function Fi(l, e) {
-  let t = !1;
-  return ce(l, "renderInfo", n => {
-    let i = n.renderInfo?.layoutRender?.eml?.split("|")?.[0] ?? "";
-    if (e.whiteEml.includes(i)) t = !1;
-    else if (e.blackEml.includes(i) || /shorts(?!_pivot_item)/.test(i)) t = !0;
-    else { let r = n?.videoInfo?.videoContext?.videoContent; r && (t = Ui(r), t ? e.blackEml.push(i) : e.whiteEml.push(i), e.dirty = !0); }
-    return !0;
-  }), t;
-}
-
-function Li(l, e) { let t = d.list(l)[0]; return t ? Ei(t, e) : Fi(l, e); }
-
-function Ir(l, e) {
-  let t = !1;
-  return ce(l, "richItemContents", n => {
-    let i = n.richItemContents;
-    if (!Array.isArray(i)) return !1;
-    for (let r = i.length - 1; r >= 0; r--) Li(i[r], e) && (i.splice(r, 1), t = !0);
-  }), t;
-}
-
-function Tr(l, { state: e }) { return { bodyChanged: Ir(l, e.adCache), stateChanged: e.adCache.dirty }; }
-function Ai(l) { return Br(l), { bodyChanged: !0, stateChanged: !1 }; }
-
-function Di(l) {
-  let e = !1, t = l.entries?.length ?? 0;
-  for (let n = t - 1; n >= 0; n--) l.entries[n].command?.reelWatchEndpoint?.adClientParams?.isAd && (l.entries.splice(n, 1), e = !0);
-  return { bodyChanged: e, stateChanged: !1 };
-}
-
-function $i(l, { params: e }) {
-  let t = ["SPunlimited"];
-  e.blockUpload && t.push("FEuploads"), e.blockShorts && t.push("FEshorts");
-  let n = !1;
-  return ce(l, "rendererItems", i => {
-    for (let r = i.rendererItems.length - 1; r >= 0; r--) {
-      let c = i.rendererItems[r]?.iconRender?.browseId ?? i.rendererItems[r]?.labelRender?.browseId;
-      c && t.includes(c) && (i.rendererItems.splice(r, 1), n = !0);
-    }
-  }), { bodyChanged: n, stateChanged: !1 };
-}
-
-function ji(l) {
-  return ce(l.settingItems, "categoryId", e => {
-    e.categoryId === 10135 && e.subSettings.push(Re.create({
-      settingBooleanRenderer: {
-        itemId: 0,
-        enableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: !0 } } },
-        disableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: !1 } } }
+  let blocked = false;
+  traverseField(card, "renderInfo", holder => {
+    const eml = holder.renderInfo?.layoutRender?.eml?.split("|")?.[0] ?? "";
+    if (ctx.buckets.whiteEml.includes(eml)) {
+      blocked = false;
+    } else if (ctx.buckets.blackEml.includes(eml) || /shorts(?!_pivot_item)/.test(eml)) {
+      blocked = true;
+    } else {
+      const vc = holder?.videoInfo?.videoContext?.videoContent;
+      if (vc) {
+        blocked = d.list(vc)?.some(u => scanPageAd(u.data)) ?? false;
+        appendUnique(blocked ? ctx.buckets.blackEml : ctx.buckets.whiteEml, eml, ctx);
       }
-    }));
-  }), l.settingItems.push(_.create({
-    backgroundPlayBackSettingRenderer: { backgroundPlayback: !0, download: !0, downloadQualitySelection: !0, smartDownload: !0, icon: { iconType: 1093 } }
-  })), { bodyChanged: !0, stateChanged: !1 };
+    }
+    return true;
+  });
+  return blocked;
 }
 
-function Vi(l, { state: t }) {
-  for (let n of l.contents) n.player && Br(n.player), n.next && Ir(n.next, t.adCache);
-  return { bodyChanged: l.contents.length > 0, stateChanged: t.adCache.dirty };
+function purgeFeedCards(container, ctx) {
+  let changed = false;
+  traverseField(container, "richItemContents", holder => {
+    const list = holder.richItemContents;
+    if (!Array.isArray(list)) return false;
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (isBlockedCard(list[i], ctx)) { list.splice(i, 1); changed = true; }
+    }
+    return false;
+  });
+  return changed;
 }
 
-function ri(l, { state: e, platformKey: t }) {
-  let n = l.responseContext?.globalConfigGroup?.hotConfigGroup?.mediaHotConfig?.onesieHotConfig;
-  if (!n) return { bodyChanged: !1, stateChanged: !1 };
-  let i = n.clientKey, r = n.encryptKey;
-  if (!i?.length || !r?.length) return console.log("异常：hotConfig未包含完整的 onesie key"), { bodyChanged: !1, stateChanged: !1 };
-  let c = Q(i), o = Q(r), s = e.config[t];
-  return s?.clientKey === c && s?.encryptKey === o ? { bodyChanged: !1, stateChanged: !1 } : (e.config[t] = { clientKey: c, encryptKey: o }, { bodyChanged: !1, stateChanged: !0 });
+const ROUTE_TABLE = {
+  browse: {
+    model: qr,
+    apply: (msg, ctx) => ({ modified: purgeFeedCards(msg, ctx) })
+  },
+  next: {
+    model: re,
+    apply: (msg, ctx) => ({ modified: purgeFeedCards(msg, ctx) })
+  },
+  player: {
+    model: oe,
+    apply: msg => ({ modified: enhancePlayer(msg) })
+  },
+  search: {
+    model: Yr,
+    apply: (msg, ctx) => ({ modified: purgeFeedCards(msg, ctx) })
+  },
+  reel_watch_sequence: {
+    model: zr,
+    apply: msg => {
+      let modified = false;
+      for (let i = (msg.entries?.length ?? 0) - 1; i >= 0; i--) {
+        if (msg.entries[i].command?.reelWatchEndpoint?.adClientParams?.isAd) { msg.entries.splice(i, 1); modified = true; }
+      }
+      return { modified };
+    }
+  },
+  guide: {
+    model: Zr,
+    apply: (msg, ctx) => {
+      const hidden = ["SPunlimited", ...(ctx.blockUpload ? ["FEuploads"] : []), ...(ctx.blockShorts ? ["FEshorts"] : [])];
+      let modified = false;
+      traverseField(msg, "rendererItems", holder => {
+        if (!Array.isArray(holder.rendererItems)) return false;
+        for (let i = holder.rendererItems.length - 1; i >= 0; i--) {
+          const item = holder.rendererItems[i];
+          const bid = item?.iconRender?.browseId ?? item?.labelRender?.browseId;
+          if (bid && hidden.includes(bid)) { holder.rendererItems.splice(i, 1); modified = true; }
+        }
+        return false;
+      });
+      return { modified };
+    }
+  },
+  get_setting: {
+    model: Qr,
+    apply: msg => {
+      if (!Array.isArray(msg?.settingItems)) return { modified: false };
+      traverseField(msg.settingItems, "categoryId", cat => {
+        if (cat.categoryId === 10135 && Array.isArray(cat.subSettings)) {
+          cat.subSettings.push(Re.create({
+            settingBooleanRenderer: {
+              itemId: 0,
+              enableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: true } } },
+              disableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: false } } }
+            }
+          }));
+        }
+      });
+      msg.settingItems.push(_.create({
+        backgroundPlayBackSettingRenderer: { backgroundPlayback: true, download: true, downloadQualitySelection: true, smartDownload: true, icon: { iconType: 1093 } }
+      }));
+      return { modified: true };
+    }
+  },
+  get_watch: {
+    model: ei,
+    apply: (msg, ctx) => {
+      if (!Array.isArray(msg?.contents)) return { modified: false };
+      for (const part of msg.contents) {
+        if (part.player) enhancePlayer(part.player);
+        if (part.next) purgeFeedCards(part.next, ctx);
+      }
+      return { modified: msg.contents.length > 0 };
+    }
+  },
+  config: {
+    model: kr,
+    apply: (msg, ctx) => {
+      const hot = msg.responseContext?.globalConfigGroup?.hotConfigGroup?.mediaHotConfig?.onesieHotConfig;
+      if (!hot?.clientKey?.length || !hot?.encryptKey?.length) return { modified: false };
+      const ck = Q(hot.clientKey), ek = Q(hot.encryptKey), prev = ctx.onesie.youtube;
+      if (prev?.clientKey === ck && prev?.encryptKey === ek) return { modified: false };
+      ctx.onesie.youtube = { clientKey: ck, encryptKey: ek };
+      return { modified: false };
+    }
+  }
+};
+
+function matchEndpoint(url) {
+  const clean = String(url || "").split(/[?#]/)[0];
+  if (!clean) return null;
+  for (const [path, handler] of Object.entries(ROUTE_TABLE)) {
+    const idx = clean.indexOf(path);
+    if (idx === -1) continue;
+    const before = idx === 0 || !/[a-zA-Z0-9_]/.test(clean[idx - 1]);
+    const afterIdx = idx + path.length;
+    const after = afterIdx >= clean.length || !/[a-zA-Z0-9_]/.test(clean[afterIdx]);
+    if (before && after) return handler;
+  }
+  return null;
 }
 
-var Mi = [
-  { path: "browse", msgType: qr, handler: Tr },
-  { path: "next", msgType: re, handler: Tr },
-  { path: "player", msgType: oe, handler: Ai },
-  { path: "search", msgType: Yr, handler: Tr },
-  { path: "reel_watch_sequence", msgType: zr, handler: Di },
-  { path: "guide", msgType: Zr, handler: $i },
-  { path: "get_setting", msgType: Qr, handler: ji },
-  { path: "get_watch", msgType: ei, handler: Vi },
-  { path: "config", msgType: kr, handler: ri }
-];
+function dispatchStream() {
+  const handler = matchEndpoint(proxyEnv.getRequestUrl());
+  if (!handler) return proxyEnv.commit(null);
 
-function ii(l) {
-  let e = Mi.find(r => l.url.includes(r.path));
-  if (!e) return null;
-  if (l.bodyBytes == null) return { action: "exit", state: l.state, changed: !1 };
-  let t = e.msgType.fromBinary(l.bodyBytes);
-  let { bodyChanged: n, stateChanged: i } = e.handler(t, { params: l.params, state: l.state, platformKey: l.platformKey });
-  return { action: n ? "body" : "exit", bodyBytes: n ? e.msgType.toBinary(t) : void 0, state: l.state, changed: i };
+  const rawBytes = proxyEnv.getResponseBytes();
+  if (!rawBytes || !rawBytes.byteLength) return proxyEnv.commit(null);
+
+  const ctx = hydrateRules();
+  const message = handler.model.fromBinary(rawBytes);
+  const { modified } = handler.apply(message, ctx);
+  persistRules(ctx);
+
+  proxyEnv.commit(modified ? handler.model.toBinary(message) : null);
 }
 
-function Ki() {
-  let l = { adCache: si(), config: ci() };
-  let e = ii({ url: F.request.url, bodyBytes: F.response.bodyBytes, state: l, params: ai(l.adCache), platformKey: Wr() });
-  if (e == null) { F.msg("YouTube Enhance", "脚本需要更新", "外部资源->全部更新"), F.exit(); return; }
-  li(e.state.adCache), e.changed && ui(e.state.config);
-  e.action === "body" && e.bodyBytes ? F.done({ bodyBytes: e.bodyBytes }) : F.exit();
-}
-
-try { Ki(); } catch (l) { console.log(String(l)), F.exit(); }
+try { dispatchStream(); } catch (_) { proxyEnv.commit(null); }
 })();
