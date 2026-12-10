@@ -14,7 +14,7 @@ var ti=(n=>(n[n.NONE=0]="NONE",n[n.GZIP=1]="GZIP",n[n.BROTLI=2]="BROTLI",n))(ti|
 var wr=class extends m{constructor(){super("youtube.ump.encrypted.OnesieInnertubeResponse",[{no:4,name:"contents",kind:"message",repeat:1,T:()=>Z}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.contents=[],e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 4:r.contents.push(Z.internalBinaryRead(e,e.uint32(),n));break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){for(let r=0;r<e.contents.length;r++)Z.internalBinaryWrite(e.contents[r],t.tag(4,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Wi=new wr;
 
 
-
+// 处理修改
 var uc = g(h(), 1), rc = g(h(), 1);
 
 const APP_ID = "YTubeBlock";
@@ -186,7 +186,31 @@ function enhancePlayer(player) {
   return true;
 }
 
+function isShortsEml(eml) {
+  const clean = String(eml ?? "").split("|")[0].trim();
+  return clean === "shorts_shelf.eml-fe" || /shorts(?!_pivot_item)/i.test(clean);
+}
+
+function extractCardEml(card) {
+  let found = "";
+  traverseField(card, "renderInfo", holder => {
+    const rawEml = holder?.renderInfo?.layoutRender?.eml;
+    if (typeof rawEml === "string" && rawEml) {
+      found = rawEml.split("|")[0].trim();
+      return true;
+    }
+    return false;
+  });
+  return found;
+}
+
 function isBlockedCard(card, ctx) {
+  const eml = extractCardEml(card);
+
+  if (ctx?.blockShorts && eml && isShortsEml(eml)) {
+    return true;
+  }
+
   const ext = d.list(card)?.[0];
   if (ext) {
     const no = ext.no;
@@ -199,16 +223,21 @@ function isBlockedCard(card, ctx) {
 
   let blocked = false;
   traverseField(card, "renderInfo", holder => {
-    const eml = holder.renderInfo?.layoutRender?.eml?.split("|")?.[0] ?? "";
-    if (ctx.buckets.whiteEml.includes(eml)) {
+    const currentEml = holder.renderInfo?.layoutRender?.eml?.split("|")?.[0]?.trim() ?? "";
+    if (ctx.buckets.whiteEml.includes(currentEml)) {
       blocked = false;
-    } else if (ctx.buckets.blackEml.includes(eml) || /shorts(?!_pivot_item)/.test(eml)) {
+    } else if (
+      ctx.buckets.blackEml.includes(currentEml) ||
+      (ctx?.blockShorts && isShortsEml(currentEml))
+    ) {
       blocked = true;
     } else {
       const vc = holder?.videoInfo?.videoContext?.videoContent;
       if (vc) {
         blocked = d.list(vc)?.some(u => scanPageAd(u.data)) ?? false;
-        appendUnique(blocked ? ctx.buckets.blackEml : ctx.buckets.whiteEml, eml, ctx);
+        if (currentEml) {
+          appendUnique(blocked ? ctx.buckets.blackEml : ctx.buckets.whiteEml, currentEml, ctx);
+        }
       }
     }
     return true;
