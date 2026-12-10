@@ -61,14 +61,18 @@ const proxyEnv = {
   }
 };
 
-function parseToggle(val) {
+function parseToggle(val, defaultVal = true) {
   if (typeof val === "boolean") return val;
   if (typeof val === "string") {
-    const s = val.trim().toLowerCase();
-    if (s === "true") return true;
-    if (s === "false") return false;
+    const s = val.trim();
+    if (s === "打开" || s.toLowerCase() === "true") return true;
+    if (s === "关闭" || s.toLowerCase() === "false") return false;
   }
-  return true;
+  return defaultVal;
+}
+
+function formatToggle(val) {
+  return val ? "打开" : "关闭";
 }
 
 function dedupeValues(items, numeric) {
@@ -105,7 +109,11 @@ function hydrateRules() {
 
   if (!raw) {
     dirty = true;
-    source = { "屏蔽上传": true, "屏蔽短视频": true, ...Object.fromEntries(BUCKET_SPECS.map(([k]) => [k, [...DEFAULT_BUCKETS[k]]])) };
+    source = {
+      "屏蔽上传": true,
+      "屏蔽短视频": false,
+      ...Object.fromEntries(BUCKET_SPECS.map(([k]) => [k, [...DEFAULT_BUCKETS[k]]]))
+    };
   } else if (String(raw).trim().startsWith("{")) {
     try { source = JSON.parse(String(raw).trim()); } catch (_) { source = {}; }
   } else {
@@ -119,7 +127,10 @@ function hydrateRules() {
       if (colon !== -1) { activeKey = null; const k = s.slice(0, colon).trim(), v = s.slice(colon + 1).trim(); if (k) map[k] = v; continue; }
       if (activeKey) map[activeKey] = map[activeKey] ? `${map[activeKey]},${s}` : s;
     }
-    source = { "屏蔽上传": parseToggle(map["屏蔽上传"]), "屏蔽短视频": parseToggle(map["屏蔽短视频"]) };
+    source = {
+      "屏蔽上传": parseToggle(map["屏蔽上传"], true),
+      "屏蔽短视频": parseToggle(map["屏蔽短视频"], false)
+    };
     for (const [k, zh, numeric] of BUCKET_SPECS) {
       const v = k in map ? map[k] : map[zh];
       source[k] = v !== undefined ? parseEntryList(v, numeric) : [...DEFAULT_BUCKETS[k]];
@@ -132,8 +143,8 @@ function hydrateRules() {
   }
 
   return {
-    blockUpload: parseToggle(source?.["屏蔽上传"]),
-    blockShorts: parseToggle(source?.["屏蔽短视频"]),
+    blockUpload: parseToggle(source?.["屏蔽上传"], true),
+    blockShorts: parseToggle(source?.["屏蔽短视频"], false),
     buckets,
     onesie: {},
     dirty
@@ -142,9 +153,27 @@ function hydrateRules() {
 
 function persistRules(ctx) {
   if (!ctx?.dirty) return;
-  const fmt = arr => (arr?.length ? arr.join(",") : "");
-  const text = ["配置设置", "", `屏蔽上传:${ctx.blockUpload}`, `屏蔽短视频:${ctx.blockShorts}`, "", ...BUCKET_SPECS.flatMap(([k, zh]) => [zh, fmt(ctx.buckets[k]), ""])].slice(0, -1).join("\n");
-  proxyEnv.writePref(APP_ID, text);
+  const lines = [
+    "配置设置",
+    "",
+    `屏蔽上传:${formatToggle(ctx.blockUpload)}`,
+    `屏蔽短视频:${formatToggle(ctx.blockShorts)}`,
+    ""
+  ];
+
+  for (let i = 0; i < BUCKET_SPECS.length; i++) {
+    const [k, zh] = BUCKET_SPECS[i];
+    const arr = ctx.buckets[k] ?? [];
+    lines.push(zh);
+    if (arr.length > 0) {
+      lines.push(arr.join(","));
+    }
+    if (i < BUCKET_SPECS.length - 1) {
+      lines.push("");
+    }
+  }
+
+  proxyEnv.writePref(APP_ID, lines.join("\n"));
   ctx.dirty = false;
 }
 
@@ -207,7 +236,7 @@ function extractCardEml(card) {
 function isBlockedCard(card, ctx) {
   const eml = extractCardEml(card);
 
-  if (ctx?.blockShorts && eml && isShortsEml(eml)) {
+  if (eml && isShortsEml(eml)) {
     return true;
   }
 
@@ -228,7 +257,7 @@ function isBlockedCard(card, ctx) {
       blocked = false;
     } else if (
       ctx.buckets.blackEml.includes(currentEml) ||
-      (ctx?.blockShorts && isShortsEml(currentEml))
+      isShortsEml(currentEml)
     ) {
       blocked = true;
     } else {
