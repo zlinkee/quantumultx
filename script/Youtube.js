@@ -21,7 +21,7 @@ var uc = g(h(), 1), rc = g(h(), 1);
 var cKey = "YTubeBlock";
 var defs = {
   uOn: true,
-  sOn: true,
+  sOn: false,
   wNo: [],
   bNo: [],
   wEm: [],
