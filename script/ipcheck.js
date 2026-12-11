@@ -28,7 +28,7 @@ Promise.race([request, timeout]).then(function (resp) {
   var data = JSON.parse(resp.body);
   var score = data.fraudScore;
   var ip = data.ip;
-  var type = data.isResidential ? "家庭宽带" : "数据机房";
+  var type = data.isResidential ? "家宽住宅" : "数据机房";
   var bcast = data.isBroadcast ? "广播IP" : "非广播IP";
 
   if (/^隐藏IP段:打开/.test(IP)) {
