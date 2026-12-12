@@ -14,7 +14,48 @@ var ti=(n=>(n[n.NONE=0]="NONE",n[n.GZIP=1]="GZIP",n[n.BROTLI=2]="BROTLI",n))(ti|
 var wr=class extends m{constructor(){super("youtube.ump.encrypted.OnesieInnertubeResponse",[{no:4,name:"contents",kind:"message",repeat:1,T:()=>Z}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.contents=[],e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 4:r.contents.push(Z.internalBinaryRead(e,e.uint32(),n));break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){for(let r=0;r<e.contents.length;r++)Z.internalBinaryWrite(e.contents[r],t.tag(4,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Wi=new wr;
 
 
-// 修改
+// 处理修改
+function ensureArrayBuffer(buf) {
+  if (buf instanceof ArrayBuffer) return buf;
+  if (ArrayBuffer.isView(buf)) {
+    const out = new ArrayBuffer(buf.byteLength);
+    new Uint8Array(out).set(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength));
+    return out;
+  }
+  if (buf && typeof buf === "object" && "byteLength" in buf) {
+    const out = new ArrayBuffer(buf.byteLength);
+    new Uint8Array(out).set(new Uint8Array(buf));
+    return out;
+  }
+  return new ArrayBuffer(0);
+}
+
+if (typeof DataView === "function") {
+  const _DataView = DataView;
+  DataView = function (buffer, byteOffset, byteLength) {
+    const safeBuf = ensureArrayBuffer(buffer);
+    const offset = byteOffset ?? 0;
+    const len = byteLength ?? (safeBuf.byteLength - offset);
+    return new _DataView(safeBuf, offset, len);
+  };
+  DataView.prototype = _DataView.prototype;
+}
+
+function isBinaryBuffer(v) {
+  return v instanceof ArrayBuffer || ArrayBuffer.isView(v);
+}
+
+function ce(l, e, t) {
+  let n = l != null && typeof l == "object" ? [l] : [];
+  for (; n.length; ) {
+    let i = n.pop();
+    for (let r of Object.keys(i)) {
+      if (r === e && t(i)) return;
+      i[r] != null && typeof i[r] == "object" && n.push(i[r]);
+    }
+  }
+}
+
 function Ni(l) {
   l.adPlacements?.length && (l.adPlacements.length = 0),
     l.adSlots?.length && (l.adSlots.length = 0),
@@ -29,17 +70,6 @@ function Si(l) {
     (e.backgroundPlayerRender = ge.create({
       backgroundAbility: { active: !0 }
     }));
-}
-
-function ce(l, e, t) {
-  let n = l != null && typeof l == "object" ? [l] : [];
-  for (; n.length; ) {
-    let i = n.pop();
-    for (let r of Object.keys(i)) {
-      if (r === e && t(i)) return;
-      i[r] != null && typeof i[r] == "object" && n.push(i[r]);
-    }
-  }
 }
 
 function Br(l) {
@@ -215,28 +245,20 @@ var Mi = [
   { path: "get_watch", msgType: ei, handler: Vi }
 ];
 
-function isBinaryBuffer(v) {
-  return v instanceof ArrayBuffer || ArrayBuffer.isView(v);
-}
-
-function toArrayBuffer(u8) {
-  if (u8 instanceof ArrayBuffer) return u8;
-  return u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
-}
-
 function ii(l) {
   let e = Mi.find(r => l.url?.includes(r.path));
   if (!e) return null;
   if (l.bodyBytes == null || !isBinaryBuffer(l.bodyBytes))
     return { action: "exit", state: l.state, changed: !1 };
-  let t = e.msgType.fromBinary(l.bodyBytes),
+  let buf = l.bodyBytes instanceof Uint8Array ? l.bodyBytes : new Uint8Array(ensureArrayBuffer(l.bodyBytes));
+  let t = e.msgType.fromBinary(buf),
     { bodyChanged: n, stateChanged: i } = e.handler(t, {
       params: l.params,
       state: l.state
     });
   return {
     action: n ? "body" : "exit",
-    bodyBytes: n ? e.msgType.toBinary(t) : void 0,
+    bodyBytes: n ? ensureArrayBuffer(e.msgType.toBinary(t)) : void 0,
     state: l.state,
     changed: i
   };
@@ -264,6 +286,8 @@ var F = {
 };
 
 var fe = { advertiseInfo: "YTubeBlock" };
+
+var SECTION_KEYS = ["whiteNo", "blackNo", "whiteEml", "blackEml"];
 
 function isOpenSwitch(v) {
   if (typeof v == "boolean") return v;
@@ -295,57 +319,81 @@ function parseStrList(str) {
 }
 
 function parseBlockConfig(raw) {
-  let map = {};
+  let switchMap = {};
+  let secRaw = {};
+  let hasSec = {};
   if (typeof raw == "string" && raw.length > 0) {
-    for (let line of raw.split(/\r?\n/)) {
-      let idx = line.indexOf("=");
-      if (idx > -1) {
-        let k = line.slice(0, idx).trim();
-        let v = line.slice(idx + 1).trim();
-        if (k) map[k] = v;
+    let lines = raw.split(/\r?\n/);
+    let currentSec = null;
+    for (let i = 0; i < lines.length; i++) {
+      let trimmed = lines[i].trim();
+      if (SECTION_KEYS.includes(trimmed)) {
+        currentSec = trimmed;
+        hasSec[currentSec] = !0;
+        let nextTrimmed = (lines[i + 1] ?? "").trim();
+        if (nextTrimmed && !SECTION_KEYS.includes(nextTrimmed) && !nextTrimmed.includes("=")) {
+          secRaw[currentSec] = nextTrimmed;
+          i++;
+        } else {
+          secRaw[currentSec] = "";
+        }
+        continue;
+      }
+      if (!trimmed) {
+        currentSec = null;
+        continue;
+      }
+      if (!currentSec) {
+        let idx = trimmed.indexOf("=");
+        if (idx > -1) {
+          let k = trimmed.slice(0, idx).trim();
+          let v = trimmed.slice(idx + 1).trim();
+          if (k) switchMap[k] = v;
+        }
       }
     }
   }
   return {
-    Upload: isOpenSwitch(map["屏蔽上传区"]),
-    Shorts: isOpenSwitch(map["屏蔽短视频"]),
-    whiteNo: parseNumList(map["whiteNo"]),
-    blackNo: parseNumList(map["blackNo"]),
-    whiteEml: parseStrList(map["whiteEml"]),
-    blackEml:
-      "blackEml" in map
-        ? parseStrList(map["blackEml"])
-        : ["inline_injection_entrypoint_layout.eml"],
+    Upload: isOpenSwitch(switchMap["屏蔽上传区"]),
+    Shorts: isOpenSwitch(switchMap["屏蔽短视频"]),
+    whiteNo: parseNumList(secRaw.whiteNo ?? ""),
+    blackNo: parseNumList(secRaw.blackNo ?? ""),
+    whiteEml: parseStrList(secRaw.whiteEml ?? ""),
+    blackEml: hasSec.blackEml
+      ? parseStrList(secRaw.blackEml ?? "")
+      : ["inline_injection_entrypoint_layout.eml"],
     dirty: !1
   };
+}
+
+function appendSection(out, key, list) {
+  let text = (list ?? []).join(",");
+  out.push(key);
+  if (text) out.push(text);
+  out.push("");
 }
 
 function formatBlockConfig(l) {
   let uploadText = l.Upload === !0 ? "打开" : "关闭";
   let shortsText = l.Shorts === !0 ? "打开" : "关闭";
-  let whiteNoText = (l.whiteNo ?? []).join(",");
-  let blackNoText = (l.blackNo ?? []).join(",");
-  let whiteEmlText = (l.whiteEml ?? []).join(",");
-  let blackEmlText = (l.blackEml ?? []).join(",");
-  return [
-    `\u5C4F\u853D\u4E0A\u4F20\u533A=${uploadText}`,
-    `\u5C4F\u853D\u77ED\u89C6\u9891=${shortsText}`,
-    "",
-    `whiteNo=${whiteNoText}`,
-    "",
-    `blackNo=${blackNoText}`,
-    "",
-    `whiteEml=${whiteEmlText}`,
-    "",
-    `blackEml=${blackEmlText}`
-  ].join("\n");
+  let out = [
+    `\u5C4F\u853D\u4E0A\u4F20\u533A = ${uploadText}`,
+    `\u5C4F\u853D\u77ED\u89C6\u9891 = ${shortsText}`,
+    ""
+  ];
+  appendSection(out, "whiteNo", l.whiteNo);
+  appendSection(out, "blackNo", l.blackNo);
+  appendSection(out, "whiteEml", l.whiteEml);
+  appendSection(out, "blackEml", l.blackEml);
+  while (out.length && out[out.length - 1] === "") out.pop();
+  return out.join("\n");
 }
 
 function si() {
   let raw = F.getVal(fe.advertiseInfo);
   if (!raw) {
     return {
-      Upload: !1,
+      Upload: !0,
       Shorts: !1,
       whiteNo: [],
       blackNo: [],
@@ -372,17 +420,12 @@ function Ki() {
       params: ai(l.adCache)
     });
   if (e == null) {
-    F.msg(
-      "YouTube Enhance",
-      "\u811A\u672C\u9700\u8981\u66F4\u65B0",
-      "\u5916\u90E8\u8D44\u6E90 -> \u5168\u90E8\u66F4\u65B0"
-    ),
-      F.exit();
+    F.exit();
     return;
   }
   e.changed && li(e.state.adCache),
     e.action === "body" && e.bodyBytes
-      ? F.done({ bodyBytes: toArrayBuffer(e.bodyBytes) })
+      ? F.done({ bodyBytes: e.bodyBytes })
       : F.exit();
 }
 
