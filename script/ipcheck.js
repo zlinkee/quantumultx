@@ -1,34 +1,29 @@
 var node = $environment.params;
-
 var IP = $prefs.valueForKey("MaskIP");
 
 if (!IP) {
   IP = "隐藏IP段:关闭 / 开启写入打开";
   $prefs.setValueForKey(IP, "MaskIP");
 }
-
 var request = $task.fetch({
   url: "https://my.ippure.com/v1/info",
   method: "GET",
   opts: { policy: node }
 });
-
 var timeout = new Promise(function (_, r) {
   setTimeout(function () {
     r(new Error("timeout"));
-  }, 6000);
+  }, 8000);
 });
-
 Promise.race([request, timeout]).then(function (resp) {
   if (resp.statusCode !== 200) {
     $done({ title: "返回状态码 " + resp.statusCode });
     return;
   }
-
   var data = JSON.parse(resp.body);
   var score = data.fraudScore;
   var ip = data.ip;
-  var type = data.isResidential ? "家宽住宅" : "数据机房";
+  var type = data.isResidential ? "家庭宽带" : "数据机房";
   var bcast = data.isBroadcast ? "广播IP" : "非广播IP";
 
   if (/^隐藏IP段:打开/.test(IP)) {
@@ -36,10 +31,9 @@ Promise.race([request, timeout]).then(function (resp) {
       return "." + "*".repeat(last.length);
     });
   }
-
   var html = `
     <div style="text-align:center;font-family:-apple-system;">
-      <div style="font-size:52px;font-weight:600;line-height:1.4;color:${score <= 30 ? "#29CE54" : score < 60 ? "#FF7B50" : "#E73D3D"};">${score}%</div>
+      <div style="font-family:'Avenir Next';font-size:52px;font-weight:600;line-height:1.5;color:${score <= 30 ? "#29CE54" : score < 60 ? "#FF7B50" : "#E73D3D"};">${score}<span style="font-size:35px;">%</span></div>
       <div style="line-height:1.8;">&nbsp;</div>
       <div style="font-size:17px;font-weight:500;">IP ${ip}</div>
       <div style="color:#999;">—</div>
