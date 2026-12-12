@@ -11,441 +11,375 @@ var ln=class extends m{constructor(){super("youtube.response.guide.Guide",[{no:4
 var Tn=class extends m{constructor(){super("youtube.response.player.Player",[{no:7,name:"adPlacements",kind:"message",repeat:1,T:()=>pn},{no:2,name:"playabilityStatus",kind:"message",T:()=>hn},{no:9,name:"playbackTracking",kind:"message",T:()=>bn},{no:10,name:"captions",kind:"message",T:()=>kn},{no:68,name:"adSlots",kind:"message",repeat:1,T:()=>Bn}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.adPlacements=[],t.adSlots=[],e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 7:r.adPlacements.push(pn.internalBinaryRead(e,e.uint32(),n));break;case 2:r.playabilityStatus=hn.internalBinaryRead(e,e.uint32(),n,r.playabilityStatus);break;case 9:r.playbackTracking=bn.internalBinaryRead(e,e.uint32(),n,r.playbackTracking);break;case 10:r.captions=kn.internalBinaryRead(e,e.uint32(),n,r.captions);break;case 68:r.adSlots.push(Bn.internalBinaryRead(e,e.uint32(),n));break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){for(let r=0;r<e.adPlacements.length;r++)pn.internalBinaryWrite(e.adPlacements[r],t.tag(7,f.LengthDelimited).fork(),n).join();e.playabilityStatus&&hn.internalBinaryWrite(e.playabilityStatus,t.tag(2,f.LengthDelimited).fork(),n).join(),e.playbackTracking&&bn.internalBinaryWrite(e.playbackTracking,t.tag(9,f.LengthDelimited).fork(),n).join(),e.captions&&kn.internalBinaryWrite(e.captions,t.tag(10,f.LengthDelimited).fork(),n).join();for(let r=0;r<e.adSlots.length;r++)Bn.internalBinaryWrite(e.adSlots[r],t.tag(68,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},oe=new Tn,Cn=class extends m{constructor(){super("youtube.response.player.AdPlacement",[{no:84813246,name:"adPlacementRenderer",kind:"message",T:()=>yn}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 84813246:r.adPlacementRenderer=yn.internalBinaryRead(e,e.uint32(),n,r.adPlacementRenderer);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.adPlacementRenderer&&yn.internalBinaryWrite(e.adPlacementRenderer,t.tag(84813246,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},pn=new Cn,xn=class extends m{constructor(){super("youtube.response.player.AdPlacementRenderer",[{no:4,name:"params",kind:"scalar",T:9}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.params="",e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 4:r.params=e.string();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.params!==""&&t.tag(4,f.LengthDelimited).string(e.params);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},yn=new xn,Wn=class extends m{constructor(){super("youtube.response.player.PlayabilityStatus",[{no:21,name:"pictureInPictureRender",kind:"message",T:()=>me},{no:11,name:"backgroundPlayerRender",kind:"message",T:()=>ge}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 21:r.pictureInPictureRender=me.internalBinaryRead(e,e.uint32(),n,r.pictureInPictureRender);break;case 11:r.backgroundPlayerRender=ge.internalBinaryRead(e,e.uint32(),n,r.backgroundPlayerRender);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.pictureInPictureRender&&me.internalBinaryWrite(e.pictureInPictureRender,t.tag(21,f.LengthDelimited).fork(),n).join(),e.backgroundPlayerRender&&ge.internalBinaryWrite(e.backgroundPlayerRender,t.tag(11,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},hn=new Wn,Nn=class extends m{constructor(){super("youtube.response.player.PictureInPictureSupportedRenderer",[{no:151635310,name:"pictureInPictureAbility",kind:"message",T:()=>mn}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 151635310:r.pictureInPictureAbility=mn.internalBinaryRead(e,e.uint32(),n,r.pictureInPictureAbility);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.pictureInPictureAbility&&mn.internalBinaryWrite(e.pictureInPictureAbility,t.tag(151635310,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},me=new Nn,Sn=class extends m{constructor(){super("youtube.response.player.BackgroundSupportedRenderer",[{no:64657230,name:"backgroundAbility",kind:"message",T:()=>gn}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 64657230:r.backgroundAbility=gn.internalBinaryRead(e,e.uint32(),n,r.backgroundAbility);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.backgroundAbility&&gn.internalBinaryWrite(e.backgroundAbility,t.tag(64657230,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},ge=new Sn,On=class extends m{constructor(){super("youtube.response.player.PictureInPictureAbility",[{no:1,name:"active",kind:"scalar",T:8},{no:4,name:"f4",kind:"scalar",T:5},{no:6,name:"f6",kind:"scalar",T:5},{no:8,name:"f8",kind:"scalar",T:5}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.active=!1,t.f4=0,t.f6=0,t.f8=0,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.active=e.bool();break;case 4:r.f4=e.int32();break;case 6:r.f6=e.int32();break;case 8:r.f8=e.int32();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.active!==!1&&t.tag(1,f.Varint).bool(e.active),e.f4!==0&&t.tag(4,f.Varint).int32(e.f4),e.f6!==0&&t.tag(6,f.Varint).int32(e.f6),e.f8!==0&&t.tag(8,f.Varint).int32(e.f8);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},mn=new On,Pn=class extends m{constructor(){super("youtube.response.player.BackgroundAbility",[{no:1,name:"active",kind:"scalar",T:8}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.active=!1,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.active=e.bool();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.active!==!1&&t.tag(1,f.Varint).bool(e.active);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},gn=new Pn,Un=class extends m{constructor(){super("youtube.response.player.PlaybackTracking",[{no:1,name:"videostatsPlaybackUrl",kind:"message",T:()=>P},{no:2,name:"videostatsDelayplayUrl",kind:"message",T:()=>P},{no:3,name:"videostatsWatchtimeUrl",kind:"message",T:()=>P},{no:4,name:"ptrackingUrl",kind:"message",T:()=>P},{no:5,name:"qoeUrl",kind:"message",T:()=>P},{no:13,name:"atrUrl",kind:"message",T:()=>P},{no:15,name:"videostatsEngageUrl",kind:"message",T:()=>P},{no:18,name:"pageadViewthroughconversion",kind:"message",T:()=>P}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.videostatsPlaybackUrl=P.internalBinaryRead(e,e.uint32(),n,r.videostatsPlaybackUrl);break;case 2:r.videostatsDelayplayUrl=P.internalBinaryRead(e,e.uint32(),n,r.videostatsDelayplayUrl);break;case 3:r.videostatsWatchtimeUrl=P.internalBinaryRead(e,e.uint32(),n,r.videostatsWatchtimeUrl);break;case 4:r.ptrackingUrl=P.internalBinaryRead(e,e.uint32(),n,r.ptrackingUrl);break;case 5:r.qoeUrl=P.internalBinaryRead(e,e.uint32(),n,r.qoeUrl);break;case 13:r.atrUrl=P.internalBinaryRead(e,e.uint32(),n,r.atrUrl);break;case 15:r.videostatsEngageUrl=P.internalBinaryRead(e,e.uint32(),n,r.videostatsEngageUrl);break;case 18:r.pageadViewthroughconversion=P.internalBinaryRead(e,e.uint32(),n,r.pageadViewthroughconversion);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.videostatsPlaybackUrl&&P.internalBinaryWrite(e.videostatsPlaybackUrl,t.tag(1,f.LengthDelimited).fork(),n).join(),e.videostatsDelayplayUrl&&P.internalBinaryWrite(e.videostatsDelayplayUrl,t.tag(2,f.LengthDelimited).fork(),n).join(),e.videostatsWatchtimeUrl&&P.internalBinaryWrite(e.videostatsWatchtimeUrl,t.tag(3,f.LengthDelimited).fork(),n).join(),e.ptrackingUrl&&P.internalBinaryWrite(e.ptrackingUrl,t.tag(4,f.LengthDelimited).fork(),n).join(),e.qoeUrl&&P.internalBinaryWrite(e.qoeUrl,t.tag(5,f.LengthDelimited).fork(),n).join(),e.atrUrl&&P.internalBinaryWrite(e.atrUrl,t.tag(13,f.LengthDelimited).fork(),n).join(),e.videostatsEngageUrl&&P.internalBinaryWrite(e.videostatsEngageUrl,t.tag(15,f.LengthDelimited).fork(),n).join(),e.pageadViewthroughconversion&&P.internalBinaryWrite(e.pageadViewthroughconversion,t.tag(18,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},bn=new Un,En=class extends m{constructor(){super("youtube.response.player.Tracking",[{no:1,name:"baseUrl",kind:"scalar",T:9}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.baseUrl="",e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.baseUrl=e.string();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.baseUrl!==""&&t.tag(1,f.LengthDelimited).string(e.baseUrl);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},P=new En,Fn=class extends m{constructor(){super("youtube.response.player.Captions",[{no:51621377,name:"playerCaptionsTrackListRenderer",kind:"message",jsonName:"playerCaptionsTracklistRenderer",T:()=>Rn}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 51621377:r.playerCaptionsTrackListRenderer=Rn.internalBinaryRead(e,e.uint32(),n,r.playerCaptionsTrackListRenderer);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.playerCaptionsTrackListRenderer&&Rn.internalBinaryWrite(e.playerCaptionsTrackListRenderer,t.tag(51621377,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},kn=new Fn,Ln=class extends m{constructor(){super("youtube.response.player.PlayerCaptionsTrackListRenderer",[{no:1,name:"captionTracks",kind:"message",repeat:1,T:()=>be},{no:2,name:"audioTracks",kind:"message",repeat:1,T:()=>wn},{no:3,name:"translationLanguages",kind:"message",repeat:1,T:()=>ke},{no:4,name:"defaultAudioTrackIndex",kind:"scalar",opt:!0,T:5},{no:6,name:"defaultCaptionTrackIndex",kind:"scalar",opt:!0,T:5}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.captionTracks=[],t.audioTracks=[],t.translationLanguages=[],e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.captionTracks.push(be.internalBinaryRead(e,e.uint32(),n));break;case 2:r.audioTracks.push(wn.internalBinaryRead(e,e.uint32(),n));break;case 3:r.translationLanguages.push(ke.internalBinaryRead(e,e.uint32(),n));break;case 4:r.defaultAudioTrackIndex=e.int32();break;case 6:r.defaultCaptionTrackIndex=e.int32();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){for(let r=0;r<e.captionTracks.length;r++)be.internalBinaryWrite(e.captionTracks[r],t.tag(1,f.LengthDelimited).fork(),n).join();for(let r=0;r<e.audioTracks.length;r++)wn.internalBinaryWrite(e.audioTracks[r],t.tag(2,f.LengthDelimited).fork(),n).join();for(let r=0;r<e.translationLanguages.length;r++)ke.internalBinaryWrite(e.translationLanguages[r],t.tag(3,f.LengthDelimited).fork(),n).join();e.defaultAudioTrackIndex!==void 0&&t.tag(4,f.Varint).int32(e.defaultAudioTrackIndex),e.defaultCaptionTrackIndex!==void 0&&t.tag(6,f.Varint).int32(e.defaultCaptionTrackIndex);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Rn=new Ln,An=class extends m{constructor(){super("youtube.response.player.CaptionTrack",[{no:1,name:"baseUrl",kind:"scalar",T:9},{no:2,name:"name",kind:"message",T:()=>W},{no:3,name:"vssId",kind:"scalar",T:9},{no:4,name:"languageCode",kind:"scalar",T:9},{no:5,name:"kind",kind:"scalar",opt:!0,T:9},{no:6,name:"rtl",kind:"scalar",opt:!0,T:8},{no:7,name:"isTranslatable",kind:"scalar",T:8}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.baseUrl="",t.vssId="",t.languageCode="",t.isTranslatable=!1,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.baseUrl=e.string();break;case 2:r.name=W.internalBinaryRead(e,e.uint32(),n,r.name);break;case 3:r.vssId=e.string();break;case 4:r.languageCode=e.string();break;case 5:r.kind=e.string();break;case 6:r.rtl=e.bool();break;case 7:r.isTranslatable=e.bool();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.baseUrl!==""&&t.tag(1,f.LengthDelimited).string(e.baseUrl),e.name&&W.internalBinaryWrite(e.name,t.tag(2,f.LengthDelimited).fork(),n).join(),e.vssId!==""&&t.tag(3,f.LengthDelimited).string(e.vssId),e.languageCode!==""&&t.tag(4,f.LengthDelimited).string(e.languageCode),e.kind!==void 0&&t.tag(5,f.LengthDelimited).string(e.kind),e.rtl!==void 0&&t.tag(6,f.Varint).bool(e.rtl),e.isTranslatable!==!1&&t.tag(7,f.Varint).bool(e.isTranslatable);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},be=new An,Dn=class extends m{constructor(){super("youtube.response.player.AudioTrack",[{no:2,name:"captionTrackIndices",kind:"scalar",repeat:2,T:5},{no:3,name:"defaultCaptionTrackIndex",kind:"scalar",opt:!0,T:5},{no:4,name:"forcedCaptionTrackIndex",kind:"scalar",opt:!0,T:5},{no:5,name:"visibility",kind:"scalar",opt:!0,T:5},{no:6,name:"hasDefaultTrack",kind:"scalar",opt:!0,T:8},{no:7,name:"hasForcedTrack",kind:"scalar",opt:!0,T:8},{no:8,name:"audioTrackId",kind:"scalar",opt:!0,T:9},{no:11,name:"captionsInitialState",kind:"scalar",opt:!0,T:5}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.captionTrackIndices=[],e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 2:if(s===f.LengthDelimited)for(let B=e.int32()+e.pos;e.pos<B;)r.captionTrackIndices.push(e.int32());else r.captionTrackIndices.push(e.int32());break;case 3:r.defaultCaptionTrackIndex=e.int32();break;case 4:r.forcedCaptionTrackIndex=e.int32();break;case 5:r.visibility=e.int32();break;case 6:r.hasDefaultTrack=e.bool();break;case 7:r.hasForcedTrack=e.bool();break;case 8:r.audioTrackId=e.string();break;case 11:r.captionsInitialState=e.int32();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){for(let r=0;r<e.captionTrackIndices.length;r++)t.tag(2,f.Varint).int32(e.captionTrackIndices[r]);e.defaultCaptionTrackIndex!==void 0&&t.tag(3,f.Varint).int32(e.defaultCaptionTrackIndex),e.forcedCaptionTrackIndex!==void 0&&t.tag(4,f.Varint).int32(e.forcedCaptionTrackIndex),e.visibility!==void 0&&t.tag(5,f.Varint).int32(e.visibility),e.hasDefaultTrack!==void 0&&t.tag(6,f.Varint).bool(e.hasDefaultTrack),e.hasForcedTrack!==void 0&&t.tag(7,f.Varint).bool(e.hasForcedTrack),e.audioTrackId!==void 0&&t.tag(8,f.LengthDelimited).string(e.audioTrackId),e.captionsInitialState!==void 0&&t.tag(11,f.Varint).int32(e.captionsInitialState);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},wn=new Dn,$n=class extends m{constructor(){super("youtube.response.player.TranslationLanguage",[{no:1,name:"languageCode",kind:"scalar",T:9},{no:2,name:"languageName",kind:"message",T:()=>W}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.languageCode="",e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.languageCode=e.string();break;case 2:r.languageName=W.internalBinaryRead(e,e.uint32(),n,r.languageName);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.languageCode!==""&&t.tag(1,f.LengthDelimited).string(e.languageCode),e.languageName&&W.internalBinaryWrite(e.languageName,t.tag(2,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},ke=new $n,jn=class extends m{constructor(){super("youtube.response.player.AdSlot",[{no:424701016,name:"render",kind:"message",T:()=>In}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 424701016:r.render=In.internalBinaryRead(e,e.uint32(),n,r.render);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.render&&In.internalBinaryWrite(e.render,t.tag(424701016,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Bn=new jn,Vn=class extends m{constructor(){super("youtube.response.player.AdSlot.Render",[])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){return i??this.create()}internalBinaryWrite(e,t,n){let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},In=new Vn;var Zs=g(h(),1);
 var Jn=class extends m{constructor(){super("youtube.response.setting.Setting",[{no:6,name:"settingItems",kind:"message",repeat:1,T:()=>_},{no:7,name:"CollectionItems",kind:"message",jsonName:"CollectionItems",repeat:1,T:()=>_}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.settingItems=[],t.collectionItems=[],e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 6:r.settingItems.push(_.internalBinaryRead(e,e.uint32(),n));break;case 7:r.collectionItems.push(_.internalBinaryRead(e,e.uint32(),n));break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){for(let r=0;r<e.settingItems.length;r++)_.internalBinaryWrite(e.settingItems[r],t.tag(6,f.LengthDelimited).fork(),n).join();for(let r=0;r<e.collectionItems.length;r++)_.internalBinaryWrite(e.collectionItems[r],t.tag(7,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Qr=new Jn,Xn=class extends m{constructor(){super("youtube.response.setting.SettingItem",[{no:88478200,name:"backgroundPlayBackSettingRenderer",kind:"message",T:()=>Mn},{no:66930374,name:"settingCategoryCollectionRenderer",kind:"message",T:()=>vn}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 88478200:r.backgroundPlayBackSettingRenderer=Mn.internalBinaryRead(e,e.uint32(),n,r.backgroundPlayBackSettingRenderer);break;case 66930374:r.settingCategoryCollectionRenderer=vn.internalBinaryRead(e,e.uint32(),n,r.settingCategoryCollectionRenderer);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.backgroundPlayBackSettingRenderer&&Mn.internalBinaryWrite(e.backgroundPlayBackSettingRenderer,t.tag(88478200,f.LengthDelimited).fork(),n).join(),e.settingCategoryCollectionRenderer&&vn.internalBinaryWrite(e.settingCategoryCollectionRenderer,t.tag(66930374,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},_=new Xn,qn=class extends m{constructor(){super("youtube.response.setting.BackgroundPlayBackSettingRenderer",[{no:1,name:"name",kind:"message",T:()=>W},{no:2,name:"backgroundPlayback",kind:"scalar",T:8},{no:3,name:"download",kind:"scalar",T:8},{no:5,name:"trackingParams",kind:"scalar",T:12},{no:9,name:"downloadQualitySelection",kind:"scalar",T:8},{no:10,name:"smartDownload",kind:"scalar",T:8},{no:14,name:"icon",kind:"message",T:()=>le}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.backgroundPlayback=!1,t.download=!1,t.trackingParams=new Uint8Array(0),t.downloadQualitySelection=!1,t.smartDownload=!1,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.name=W.internalBinaryRead(e,e.uint32(),n,r.name);break;case 2:r.backgroundPlayback=e.bool();break;case 3:r.download=e.bool();break;case 5:r.trackingParams=e.bytes();break;case 9:r.downloadQualitySelection=e.bool();break;case 10:r.smartDownload=e.bool();break;case 14:r.icon=le.internalBinaryRead(e,e.uint32(),n,r.icon);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.name&&W.internalBinaryWrite(e.name,t.tag(1,f.LengthDelimited).fork(),n).join(),e.backgroundPlayback!==!1&&t.tag(2,f.Varint).bool(e.backgroundPlayback),e.download!==!1&&t.tag(3,f.Varint).bool(e.download),e.trackingParams.length&&t.tag(5,f.LengthDelimited).bytes(e.trackingParams),e.downloadQualitySelection!==!1&&t.tag(9,f.Varint).bool(e.downloadQualitySelection),e.smartDownload!==!1&&t.tag(10,f.Varint).bool(e.smartDownload),e.icon&&le.internalBinaryWrite(e.icon,t.tag(14,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Mn=new qn,Yn=class extends m{constructor(){super("youtube.response.setting.SettingCategoryCollectionRenderer",[{no:2,name:"name",kind:"message",T:()=>W},{no:3,name:"subSettings",kind:"message",repeat:1,T:()=>Re},{no:4,name:"categoryId",kind:"scalar",T:5},{no:5,name:"icon",kind:"message",T:()=>le}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.subSettings=[],t.categoryId=0,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 2:r.name=W.internalBinaryRead(e,e.uint32(),n,r.name);break;case 3:r.subSettings.push(Re.internalBinaryRead(e,e.uint32(),n));break;case 4:r.categoryId=e.int32();break;case 5:r.icon=le.internalBinaryRead(e,e.uint32(),n,r.icon);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.name&&W.internalBinaryWrite(e.name,t.tag(2,f.LengthDelimited).fork(),n).join();for(let r=0;r<e.subSettings.length;r++)Re.internalBinaryWrite(e.subSettings[r],t.tag(3,f.LengthDelimited).fork(),n).join();e.categoryId!==0&&t.tag(4,f.Varint).int32(e.categoryId),e.icon&&le.internalBinaryWrite(e.icon,t.tag(5,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},vn=new Yn,zn=class extends m{constructor(){super("youtube.response.setting.Icon",[{no:1,name:"iconType",kind:"scalar",T:5}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.iconType=0,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.iconType=e.int32();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.iconType!==0&&t.tag(1,f.Varint).int32(e.iconType);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},le=new zn,Zn=class extends m{constructor(){super("youtube.response.setting.SubSetting",[{no:61331416,name:"settingBooleanRenderer",kind:"message",T:()=>Gn}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 61331416:r.settingBooleanRenderer=Gn.internalBinaryRead(e,e.uint32(),n,r.settingBooleanRenderer);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.settingBooleanRenderer&&Gn.internalBinaryWrite(e.settingBooleanRenderer,t.tag(61331416,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Re=new Zn,Qn=class extends m{constructor(){super("youtube.response.setting.SettingBooleanRenderer",[{no:2,name:"title",kind:"message",T:()=>W},{no:3,name:"description",kind:"message",T:()=>W},{no:5,name:"enableServiceEndpoint",kind:"message",T:()=>se},{no:6,name:"disableServiceEndpoint",kind:"message",T:()=>se},{no:15,name:"itemId",kind:"scalar",T:5}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.itemId=0,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 2:r.title=W.internalBinaryRead(e,e.uint32(),n,r.title);break;case 3:r.description=W.internalBinaryRead(e,e.uint32(),n,r.description);break;case 5:r.enableServiceEndpoint=se.internalBinaryRead(e,e.uint32(),n,r.enableServiceEndpoint);break;case 6:r.disableServiceEndpoint=se.internalBinaryRead(e,e.uint32(),n,r.disableServiceEndpoint);break;case 15:r.itemId=e.int32();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.title&&W.internalBinaryWrite(e.title,t.tag(2,f.LengthDelimited).fork(),n).join(),e.description&&W.internalBinaryWrite(e.description,t.tag(3,f.LengthDelimited).fork(),n).join(),e.enableServiceEndpoint&&se.internalBinaryWrite(e.enableServiceEndpoint,t.tag(5,f.LengthDelimited).fork(),n).join(),e.disableServiceEndpoint&&se.internalBinaryWrite(e.disableServiceEndpoint,t.tag(6,f.LengthDelimited).fork(),n).join(),e.itemId!==0&&t.tag(15,f.Varint).int32(e.itemId);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Gn=new Qn,er=class extends m{constructor(){super("youtube.response.setting.ServiceEndpoint",[{no:81212182,name:"setClientSettingEndpoint",kind:"message",T:()=>Kn}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 81212182:r.setClientSettingEndpoint=Kn.internalBinaryRead(e,e.uint32(),n,r.setClientSettingEndpoint);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.setClientSettingEndpoint&&Kn.internalBinaryWrite(e.setClientSettingEndpoint,t.tag(81212182,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},se=new er,tr=class extends m{constructor(){super("youtube.response.setting.SetClientSettingEndpoint",[{no:1,name:"settingData",kind:"message",T:()=>Hn}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.settingData=Hn.internalBinaryRead(e,e.uint32(),n,r.settingData);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.settingData&&Hn.internalBinaryWrite(e.settingData,t.tag(1,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Kn=new tr,nr=class extends m{constructor(){super("youtube.response.setting.SettingData",[{no:1,name:"clientSettingEnum",kind:"message",T:()=>_n},{no:3,name:"boolValue",kind:"scalar",T:8}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.boolValue=!1,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.clientSettingEnum=_n.internalBinaryRead(e,e.uint32(),n,r.clientSettingEnum);break;case 3:r.boolValue=e.bool();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.clientSettingEnum&&_n.internalBinaryWrite(e.clientSettingEnum,t.tag(1,f.LengthDelimited).fork(),n).join(),e.boolValue!==!1&&t.tag(3,f.Varint).bool(e.boolValue);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Hn=new nr,rr=class extends m{constructor(){super("youtube.response.setting.ClientSettingEnum",[{no:1,name:"item",kind:"scalar",T:5}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.item=0,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.item=e.int32();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.item!==0&&t.tag(1,f.Varint).int32(e.item);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},_n=new rr;var ol=g(h(),1);
 var ir=class extends m{constructor(){super("youtube.response.watch.Watch",[{no:1,name:"contents",kind:"message",repeat:1,T:()=>Z}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.contents=[],e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.contents.push(Z.internalBinaryRead(e,e.uint32(),n));break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){for(let r=0;r<e.contents.length;r++)Z.internalBinaryWrite(e.contents[r],t.tag(1,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},ei=new ir,ar=class extends m{constructor(){super("youtube.response.watch.Content",[{no:2,name:"player",kind:"message",T:()=>oe},{no:3,name:"next",kind:"message",T:()=>re}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 2:r.player=oe.internalBinaryRead(e,e.uint32(),n,r.player);break;case 3:r.next=re.internalBinaryRead(e,e.uint32(),n,r.next);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.player&&oe.internalBinaryWrite(e.player,t.tag(2,f.LengthDelimited).fork(),n).join(),e.next&&re.internalBinaryWrite(e.next,t.tag(3,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Z=new ar;var dl=g(h(),1);
-var dr=class extends m{constructor(){super("youtube.response.config.Config",[{no:1,name:"response_context",kind:"message",T:()=>or}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.responseContext=or.internalBinaryRead(e,e.uint32(),n,r.responseContext);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.responseContext&&or.internalBinaryWrite(e.responseContext,t.tag(1,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},kr=new dr,pr=class extends m{constructor(){super("youtube.response.config.ResponseContext",[{no:16,name:"globalConfigGroup",kind:"message",T:()=>sr}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 16:r.globalConfigGroup=sr.internalBinaryRead(e,e.uint32(),n,r.globalConfigGroup);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.globalConfigGroup&&sr.internalBinaryWrite(e.globalConfigGroup,t.tag(16,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},or=new pr,yr=class extends m{constructor(){super("youtube.response.config.GlobalConfigGroup",[{no:6,name:"coldConfigGroup",kind:"message",T:()=>lr},{no:7,name:"hotConfigGroup",kind:"message",T:()=>cr},{no:4,name:"hot_hash_data",kind:"scalar",opt:!0,T:9},{no:5,name:"cold_hash_data",kind:"scalar",opt:!0,T:9}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 6:r.coldConfigGroup=lr.internalBinaryRead(e,e.uint32(),n,r.coldConfigGroup);break;case 7:r.hotConfigGroup=cr.internalBinaryRead(e,e.uint32(),n,r.hotConfigGroup);break;case 4:r.hotHashData=e.string();break;case 5:r.coldHashData=e.string();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.coldConfigGroup&&lr.internalBinaryWrite(e.coldConfigGroup,t.tag(6,f.LengthDelimited).fork(),n).join(),e.hotConfigGroup&&cr.internalBinaryWrite(e.hotConfigGroup,t.tag(7,f.LengthDelimited).fork(),n).join(),e.hotHashData!==void 0&&t.tag(4,f.LengthDelimited).string(e.hotHashData),e.coldHashData!==void 0&&t.tag(5,f.LengthDelimited).string(e.coldHashData);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},sr=new yr,hr=class extends m{constructor(){super("youtube.response.config.ColdConfigGroup",[])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){return i??this.create()}internalBinaryWrite(e,t,n){let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},lr=new hr,mr=class extends m{constructor(){super("youtube.response.config.HotConfigGroup",[{no:138536474,name:"mediaHotConfig",kind:"message",T:()=>ur}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 138536474:r.mediaHotConfig=ur.internalBinaryRead(e,e.uint32(),n,r.mediaHotConfig);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.mediaHotConfig&&ur.internalBinaryWrite(e.mediaHotConfig,t.tag(138536474,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},cr=new mr,gr=class extends m{constructor(){super("youtube.response.config.MediaHotConfig",[{no:146311580,name:"onesieHotConfig",kind:"message",T:()=>fr}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 146311580:r.onesieHotConfig=fr.internalBinaryRead(e,e.uint32(),n,r.onesieHotConfig);break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.onesieHotConfig&&fr.internalBinaryWrite(e.onesieHotConfig,t.tag(146311580,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},ur=new gr,br=class extends m{constructor(){super("youtube.response.config.OnesieHotConfig",[{no:1,name:"clientKey",kind:"scalar",T:12},{no:2,name:"encryptKey",kind:"scalar",T:12},{no:3,name:"keyExpiresInSeconds",kind:"scalar",T:3},{no:30,name:"useHotConfigToCreateOnesieRequest",kind:"scalar",T:8}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.clientKey=new Uint8Array(0),t.encryptKey=new Uint8Array(0),t.keyExpiresInSeconds="0",t.useHotConfigToCreateOnesieRequest=!1,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.clientKey=e.bytes();break;case 2:r.encryptKey=e.bytes();break;case 3:r.keyExpiresInSeconds=e.int64().toString();break;case 30:r.useHotConfigToCreateOnesieRequest=e.bool();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.clientKey.length&&t.tag(1,f.LengthDelimited).bytes(e.clientKey),e.encryptKey.length&&t.tag(2,f.LengthDelimited).bytes(e.encryptKey),e.keyExpiresInSeconds!=="0"&&t.tag(3,f.Varint).int64(e.keyExpiresInSeconds),e.useHotConfigToCreateOnesieRequest!==!1&&t.tag(30,f.Varint).bool(e.useHotConfigToCreateOnesieRequest);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},fr=new br;var Ml=g(h(),1);var yl=g(h(),1);var ml=g(h(),1);var Bl=g(h(),1);
 var ti=(n=>(n[n.NONE=0]="NONE",n[n.GZIP=1]="GZIP",n[n.BROTLI=2]="BROTLI",n))(ti||{}),Rr=class extends m{constructor(){super("youtube.ump.encrypted.EncryptedInnertubeResponsePart",[{no:1,name:"encryptedContent",kind:"scalar",T:12},{no:2,name:"hmac",kind:"scalar",T:12},{no:3,name:"iv",kind:"scalar",T:12},{no:4,name:"compressionAlgorithm",kind:"enum",T:()=>["youtube.ump.encrypted.CompressionAlgorithm",ti]}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.encryptedContent=new Uint8Array(0),t.hmac=new Uint8Array(0),t.iv=new Uint8Array(0),t.compressionAlgorithm=0,e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 1:r.encryptedContent=e.bytes();break;case 2:r.hmac=e.bytes();break;case 3:r.iv=e.bytes();break;case 4:r.compressionAlgorithm=e.int32();break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){e.encryptedContent.length&&t.tag(1,f.LengthDelimited).bytes(e.encryptedContent),e.hmac.length&&t.tag(2,f.LengthDelimited).bytes(e.hmac),e.iv.length&&t.tag(3,f.LengthDelimited).bytes(e.iv),e.compressionAlgorithm!==0&&t.tag(4,f.Varint).int32(e.compressionAlgorithm);let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},xi=new Rr;var Sl=g(h(),1);
 var wr=class extends m{constructor(){super("youtube.ump.encrypted.OnesieInnertubeResponse",[{no:4,name:"contents",kind:"message",repeat:1,T:()=>Z}])}create(e){let t=globalThis.Object.create(this.messagePrototype);return t.contents=[],e!==void 0&&y(this,t,e),t}internalBinaryRead(e,t,n,i){let r=i??this.create(),c=e.pos+t;for(;e.pos<c;){let[o,s]=e.tag();switch(o){case 4:r.contents.push(Z.internalBinaryRead(e,e.uint32(),n));break;default:let a=n.readUnknownField;if(a==="throw")throw new globalThis.Error(`Unknown field ${o} (wire type ${s}) for ${this.typeName}`);let u=e.skip(s);a!==!1&&(a===!0?d.onRead:a)(this.typeName,r,o,s,u)}}return r}internalBinaryWrite(e,t,n){for(let r=0;r<e.contents.length;r++)Z.internalBinaryWrite(e.contents[r],t.tag(4,f.LengthDelimited).fork(),n).join();let i=n.writeUnknownFields;return i!==!1&&(i==!0?d.onWrite:i)(this.typeName,e,t),t}},Wi=new wr;
 
 
 // 处理修改
-var uc = g(h(), 1), rc = g(h(), 1);
-var cKey = "YTubeBlock";
-var defs = {
-  uOn: true,
-  sOn: false,
-  wNo: [],
-  bNo: [],
-  wEm: [],
-  bEm: ["inline_injection_entrypoint_layout.eml"]
-};
-var listMeta = [
-  ["wNo", "白名单编号", 1],
-  ["bNo", "黑名单编号", 1],
-  ["wEm", "白名单模板", 0],
-  ["bEm", "黑名单模板", 0]
-];
-var adTag = [112, 97, 103, 101, 97, 100];
-var adSub = [103, 111, 111, 103, 108, 101, 97, 100, 115];
-
-function parseSw(txt, fallback) {
-  var s = String(txt ?? "").trim();
-  if (s === "打开") return true;
-  if (s === "关闭") return false;
-  return fallback;
+function Ni(l) {
+  l.adPlacements?.length && (l.adPlacements.length = 0),
+    l.adSlots?.length && (l.adSlots.length = 0),
+    delete l?.playbackTracking?.pageadViewthroughconversion;
 }
 
-function fmtSw(on) {
-  return on ? "打开" : "关闭";
+function Si(l) {
+  let e = l.playabilityStatus;
+  (e.pictureInPictureRender = me.create({
+    pictureInPictureAbility: { active: !0, f4: 0, f6: 0, f8: 1 }
+  })),
+    (e.backgroundPlayerRender = ge.create({
+      backgroundAbility: { active: !0 }
+    }));
 }
 
-function dedup(arr, isNum) {
-  if (!Array.isArray(arr)) return [];
-  var seen = new Set(), out = [];
-  for (var i = 0; i < arr.length; i++) {
-    var item = arr[i];
-    if (isNum) {
-      var num = Number(item);
-      if (Number.isInteger(num) && !seen.has(num)) {
-        seen.add(num);
-        out.push(num);
+function ce(l, e, t) {
+  let n = l != null && typeof l == "object" ? [l] : [];
+  for (; n.length; ) {
+    let i = n.pop();
+    for (let r of Object.keys(i)) {
+      if (r === e && t(i)) return;
+      i[r] != null && typeof i[r] == "object" && n.push(i[r]);
+    }
+  }
+}
+
+function Br(l) {
+  Ni(l), Si(l);
+}
+
+function ni(l) {
+  if (l.length < 1e3) return !1;
+  let e = [112, 97, 103, 101, 97, 100],
+    t = l.length,
+    n = e.length,
+    i = new Int32Array(256).fill(n + 1);
+  for (let c = 0; c < n; c++) i[e[c]] = n - c;
+  let r = 0;
+  for (; r <= t - n; ) {
+    if (
+      l[r] === e[0] &&
+      l[r + 1] === e[1] &&
+      l[r + 2] === e[2] &&
+      l[r + 3] === e[3] &&
+      l[r + 4] === e[4] &&
+      l[r + 5] === e[5]
+    )
+      return !0;
+    r += i[l[r + n]] || n + 1;
+  }
+  return !1;
+}
+
+function Ui(l) {
+  return l ? d.list(l)?.some(t => ni(t.data)) ?? !1 : !1;
+}
+
+function Ei(l, e) {
+  let t = l.no;
+  if (e.whiteNo.includes(t)) return !1;
+  if (e.blackNo.includes(t)) return !0;
+  let n = ni(l.data);
+  return n ? e.blackNo.push(t) : e.whiteNo.push(t), (e.dirty = !0), n;
+}
+
+function Fi(l, e) {
+  let t = !1;
+  return (
+    ce(l, "renderInfo", n => {
+      let i = n.renderInfo?.layoutRender?.eml?.split("|")?.[0] ?? "";
+      if (e.whiteEml.includes(i)) t = !1;
+      else if (e.blackEml.includes(i) || /shorts(?!_pivot_item)/.test(i))
+        t = !0;
+      else {
+        let r = n?.videoInfo?.videoContext?.videoContent;
+        r &&
+          ((t = Ui(r)),
+          t ? e.blackEml.push(i) : e.whiteEml.push(i),
+          (e.dirty = !0));
       }
-    } else {
-      var str = String(item ?? "").trim();
-      if (str && !seen.has(str)) {
-        seen.add(str);
-        out.push(str);
+      return !0;
+    }),
+    t
+  );
+}
+
+function Li(l, e) {
+  let t = d.list(l)[0];
+  return t ? Ei(t, e) : Fi(l, e);
+}
+
+function Ir(l, e) {
+  let t = !1;
+  return (
+    ce(l, "richItemContents", n => {
+      let i = n.richItemContents;
+      if (!Array.isArray(i)) return !1;
+      for (let r = i.length - 1; r >= 0; r--)
+        Li(i[r], e) && (i.splice(r, 1), (t = !0));
+    }),
+    t
+  );
+}
+
+function Tr(l, { state: e }) {
+  return { bodyChanged: Ir(l, e.adCache), stateChanged: e.adCache.dirty };
+}
+
+function Ai(l) {
+  return Br(l), { bodyChanged: !0, stateChanged: !1 };
+}
+
+function Di(l) {
+  let e = !1,
+    t = l.entries?.length ?? 0;
+  for (let n = t - 1; n >= 0; n--)
+    l.entries[n].command?.reelWatchEndpoint?.adClientParams?.isAd &&
+      (l.entries.splice(n, 1), (e = !0));
+  return { bodyChanged: e, stateChanged: !1 };
+}
+
+function $i(l, { params: e }) {
+  let t = ["SPunlimited"];
+  e.Upload === !0 && t.push("FEuploads"),
+    e.Shorts === !0 && t.push("FEshorts");
+  let n = !1;
+  return (
+    ce(l, "rendererItems", i => {
+      for (let r = i.rendererItems.length - 1; r >= 0; r--) {
+        let c =
+          i.rendererItems[r]?.iconRender?.browseId ??
+          i.rendererItems[r]?.labelRender?.browseId;
+        c && t.includes(c) && (i.rendererItems.splice(r, 1), (n = !0));
+      }
+    }),
+    { bodyChanged: n, stateChanged: !1 }
+  );
+}
+
+function ji(l) {
+  return (
+    ce(l.settingItems, "categoryId", e => {
+      e.categoryId === 10135 &&
+        e.subSettings.push(
+          Re.create({
+            settingBooleanRenderer: {
+              itemId: 0,
+              enableServiceEndpoint: {
+                setClientSettingEndpoint: {
+                  settingData: {
+                    clientSettingEnum: { item: 151 },
+                    boolValue: !0
+                  }
+                }
+              },
+              disableServiceEndpoint: {
+                setClientSettingEndpoint: {
+                  settingData: {
+                    clientSettingEnum: { item: 151 },
+                    boolValue: !1
+                  }
+                }
+              }
+            }
+          })
+        );
+    }),
+    l.settingItems.push(
+      _.create({
+        backgroundPlayBackSettingRenderer: {
+          backgroundPlayback: !0,
+          download: !0,
+          downloadQualitySelection: !0,
+          smartDownload: !0,
+          icon: { iconType: 1093 }
+        }
+      })
+    ),
+    { bodyChanged: !0, stateChanged: !1 }
+  );
+}
+
+function Vi(l, { state: t }) {
+  for (let n of l.contents)
+    n.player && Br(n.player), n.next && Ir(n.next, t.adCache);
+  return { bodyChanged: l.contents.length > 0, stateChanged: t.adCache.dirty };
+}
+
+var Mi = [
+  { path: "browse", msgType: qr, handler: Tr },
+  { path: "next", msgType: re, handler: Tr },
+  { path: "player", msgType: oe, handler: Ai },
+  { path: "search", msgType: Yr, handler: Tr },
+  { path: "reel_watch_sequence", msgType: zr, handler: Di },
+  { path: "guide", msgType: Zr, handler: $i },
+  { path: "get_setting", msgType: Qr, handler: ji },
+  { path: "get_watch", msgType: ei, handler: Vi }
+];
+
+function ii(l) {
+  let e = Mi.find(r => l.url?.includes(r.path));
+  if (!e) return null;
+  if (l.bodyBytes == null) return { action: "exit", state: l.state, changed: !1 };
+  let t = e.msgType.fromBinary(l.bodyBytes),
+    { bodyChanged: n, stateChanged: i } = e.handler(t, {
+      params: l.params,
+      state: l.state
+    });
+  return {
+    action: n ? "body" : "exit",
+    bodyBytes: n ? e.msgType.toBinary(t) : void 0,
+    state: l.state,
+    changed: i
+  };
+}
+
+var F = {
+  name: "YouTube",
+  request: typeof $request < "u" ? $request : {},
+  response: typeof $response < "u" ? $response : {},
+  getVal(e) {
+    return $prefs.valueForKey(e);
+  },
+  setVal(e, t) {
+    return $prefs.setValueForKey(e, t);
+  },
+  msg(e = this.name, t = "", n = "", i) {
+    $notify(e, t, n, i ? { "open-url": i } : {});
+  },
+  exit() {
+    $done({});
+  },
+  done(e) {
+    $done(e);
+  }
+};
+
+var fe = { advertiseInfo: "YTubeBlock" };
+
+function isOpenSwitch(v) {
+  if (typeof v == "boolean") return v;
+  let s = String(v ?? "").trim();
+  return s === "打开" || s === "开启" || s.toLowerCase() === "true";
+}
+
+function ai(l) {
+  return {
+    Upload: l?.Upload === !0,
+    Shorts: l?.Shorts === !0
+  };
+}
+
+function parseNumList(str) {
+  if (!str || !str.trim()) return [];
+  return str
+    .split(",")
+    .map(x => Number(x.trim()))
+    .filter(x => !Number.isNaN(x));
+}
+
+function parseStrList(str) {
+  if (!str || !str.trim()) return [];
+  return str
+    .split(",")
+    .map(x => x.trim())
+    .filter(Boolean);
+}
+
+function parseBlockConfig(raw) {
+  let map = {};
+  if (typeof raw == "string" && raw.length > 0) {
+    for (let line of raw.split(/\r?\n/)) {
+      let idx = line.indexOf("=");
+      if (idx > -1) {
+        let k = line.slice(0, idx).trim();
+        let v = line.slice(idx + 1).trim();
+        if (k) map[k] = v;
       }
     }
   }
-  return out;
+  return {
+    Upload: isOpenSwitch(map["屏蔽上传区"]),
+    Shorts: isOpenSwitch(map["屏蔽短视频"]),
+    whiteNo: parseNumList(map["whiteNo"]),
+    blackNo: parseNumList(map["blackNo"]),
+    whiteEml: parseStrList(map["whiteEml"]),
+    blackEml:
+      "blackEml" in map
+        ? parseStrList(map["blackEml"])
+        : ["inline_injection_entrypoint_layout.eml"],
+    dirty: !1
+  };
 }
 
-function splitItems(rawVal, isNum) {
-  if (!rawVal || rawVal === "[]") return [];
-  var body = String(rawVal).replace(/^\[|\]$/g, "").trim();
-  if (!body) return [];
-  return dedup(body.split(","), isNum);
+function formatBlockConfig(l) {
+  let uploadText = l.Upload === !0 ? "打开" : "关闭";
+  let shortsText = l.Shorts === !0 ? "打开" : "关闭";
+  let whiteNoText = (l.whiteNo ?? []).join(",");
+  let blackNoText = (l.blackNo ?? []).join(",");
+  let whiteEmlText = (l.whiteEml ?? []).join(",");
+  let blackEmlText = (l.blackEml ?? []).join(",");
+  return [
+    `\u5C4F\u853D\u4E0A\u4F20\u533A=${uploadText}`,
+    `\u5C4F\u853D\u77ED\u89C6\u9891=${shortsText}`,
+    "",
+    `whiteNo=${whiteNoText}`,
+    "",
+    `blackNo=${blackNoText}`,
+    "",
+    `whiteEml=${whiteEmlText}`,
+    "",
+    `blackEml=${blackEmlText}`
+  ].join("\n");
 }
 
-function addIt(list, val, state) {
-  if (val === undefined || val === null || val === "" || list.includes(val)) return;
-  list.push(val);
-  state.dirty = 1;
+function si() {
+  let raw = F.getVal(fe.advertiseInfo);
+  if (!raw) {
+    return {
+      Upload: !1,
+      Shorts: !1,
+      whiteNo: [],
+      blackNo: [],
+      whiteEml: [],
+      blackEml: ["inline_injection_entrypoint_layout.eml"],
+      dirty: !0
+    };
+  }
+  return parseBlockConfig(raw);
 }
 
-function syncCfg(mode, state) {
-  if (mode === "save") {
-    if (!state || !state.dirty) return;
-    var lines = [
-      "屏蔽上传:" + fmtSw(state.uOn) + " / 屏蔽短视频:" + fmtSw(state.sOn),
-      "",
-      ""
-    ];
-    for (var i = 0; i < listMeta.length; i++) {
-      var key = listMeta[i][0], label = listMeta[i][1];
-      var arr = state.lists[key] ?? [];
-      lines.push(label);
-      if (arr.length > 0) {
-        lines.push(arr.join(","));
-      }
-      if (i < listMeta.length - 1) {
-        lines.push("");
-      }
-    }
-    try {
-      if (typeof $prefs?.setValueForKey === "function") {
-        $prefs.setValueForKey(lines.join("\n"), cKey);
-      }
-    } catch (_) {}
-    state.dirty = 0;
+function li(l) {
+  if (!l.dirty) return;
+  F.setVal(formatBlockConfig(l), fe.advertiseInfo);
+  l.dirty = !1;
+}
+
+function Ki() {
+  let l = { adCache: si() },
+    e = ii({
+      url: F.request.url,
+      bodyBytes: F.response.bodyBytes,
+      state: l,
+      params: ai(l.adCache)
+    });
+  if (e == null) {
+    F.msg(
+      "YouTube Enhance",
+      "\u811A\u672C\u9700\u8981\u66F4\u65B0",
+      "\u5916\u90E8\u8D44\u6E90 -> \u5168\u90E8\u66F4\u65B0"
+    ),
+      F.exit();
     return;
   }
-
-  var rawIn;
-  try {
-    rawIn = typeof $prefs?.valueForKey === "function" ? $prefs.valueForKey(cKey) : undefined;
-  } catch (_) {
-    rawIn = undefined;
-  }
-
-  if (!rawIn || !String(rawIn).trim()) {
-    var initState = {
-      uOn: defs.uOn,
-      sOn: defs.sOn,
-      lists: {
-        wNo: [...defs.wNo],
-        bNo: [...defs.bNo],
-        wEm: [...defs.wEm],
-        bEm: [...defs.bEm]
-      },
-      oneCf: {},
-      dirty: 1
-    };
-    syncCfg("save", initState);
-    return initState;
-  }
-
-  var labelToKey = {};
-  for (var m = 0; m < listMeta.length; m++) {
-    labelToKey[listMeta[m][1]] = listMeta[m][0];
-  }
-
-  var uOn = defs.uOn;
-  var sOn = defs.sOn;
-  var rawSections = { wNo: [], bNo: [], wEm: [], bEm: [] };
-  var curKey = null;
-
-  var linesIn = String(rawIn).split(/\r?\n/);
-  for (var idx = 0; idx < linesIn.length; idx++) {
-    var line = linesIn[idx].trim();
-    if (!line) {
-      curKey = null;
-      continue;
-    }
-
-    var upMatch = line.match(/屏蔽上传\s*:\s*([^\s/]+)/);
-    var shMatch = line.match(/屏蔽短视频\s*:\s*([^\s/]+)/);
-    if (upMatch || shMatch) {
-      curKey = null;
-      if (upMatch) uOn = parseSw(upMatch[1], uOn);
-      if (shMatch) sOn = parseSw(shMatch[1], sOn);
-      continue;
-    }
-
-    if (Object.prototype.hasOwnProperty.call(labelToKey, line)) {
-      curKey = labelToKey[line];
-      continue;
-    }
-
-    if (curKey) {
-      var isNum = listMeta.find(function(it) { return it[0] === curKey; })?.[2] ?? 0;
-      var parsedItems = splitItems(line, isNum);
-      for (var p = 0; p < parsedItems.length; p++) {
-        rawSections[curKey].push(parsedItems[p]);
-      }
-    }
-  }
-
-  return {
-    uOn: uOn,
-    sOn: sOn,
-    lists: {
-      wNo: dedup(rawSections.wNo, 1),
-      bNo: dedup(rawSections.bNo, 1),
-      wEm: dedup(rawSections.wEm, 0),
-      bEm: dedup(rawSections.bEm, 0)
-    },
-    oneCf: {},
-    dirty: 0
-  };
+  e.changed && li(e.state.adCache),
+    e.action === "body" && e.bodyBytes
+      ? F.done({ bodyBytes: e.bodyBytes })
+      : F.exit();
 }
 
-function walkO(root, keyNm, fn) {
-  if (!root || typeof root !== "object") return;
-  var stack = [root], seen = new Set();
-  while (stack.length) {
-    var cur = stack.pop();
-    if (!cur || typeof cur !== "object" || ArrayBuffer.isView(cur) || cur instanceof ArrayBuffer || seen.has(cur)) continue;
-    seen.add(cur);
-    var keys = Object.keys(cur);
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i];
-      if (key === keyNm && fn(cur)) return;
-      var val = cur[key];
-      if (val && typeof val === "object" && !seen.has(val)) stack.push(val);
-    }
-  }
+try {
+  Ki();
+} catch (l) {
+  console.log(String(l)), F.exit();
 }
-
-function matchPat(buf, pat) {
-  if (!(buf instanceof Uint8Array) || buf.length < pat.length) return false;
-  var end = buf.length - pat.length;
-  for (var i = 0; i <= end; i++) {
-    var ok = true;
-    for (var j = 0; j < pat.length; j++) {
-      if (buf[i + j] !== pat[j]) { ok = false; break; }
-    }
-    if (ok) return true;
-  }
-  return false;
-}
-
-function hasAd(bytes) {
-  if (!(bytes instanceof Uint8Array) || bytes.length < 100) return false;
-  return matchPat(bytes, adTag) || matchPat(bytes, adSub);
-}
-
-function skipC(card, state) {
-  var isSh = function(eml) {
-    var clean = String(eml ?? "").split("|")[0].trim();
-    return clean === "shorts_shelf.eml-fe" || /shorts(?!_pivot_item)/i.test(clean);
-  };
-
-  var topEm = "";
-  walkO(card, "renderInfo", function(box) {
-    var raw = box?.renderInfo?.layoutRender?.eml;
-    if (typeof raw === "string" && raw) { topEm = raw.split("|")[0].trim(); return true; }
-    return false;
-  });
-  if (topEm && isSh(topEm)) return true;
-
-  var extra = d.list(card) ?? [];
-  for (var i = 0; i < extra.length; i++) {
-    var ext = extra[i], noVal = ext?.no;
-    if (noVal !== undefined && state.lists.wNo.includes(noVal)) continue;
-    if (noVal !== undefined && state.lists.bNo.includes(noVal)) return true;
-    var hit = hasAd(ext?.data);
-    addIt(hit ? state.lists.bNo : state.lists.wNo, noVal, state);
-    if (hit) return true;
-  }
-
-  var drop = false;
-  walkO(card, "renderInfo", function(box) {
-    var emlNm = box?.renderInfo?.layoutRender?.eml?.split("|")?.[0]?.trim() ?? "";
-    if (emlNm && (state.lists.bEm.includes(emlNm) || isSh(emlNm))) {
-      drop = true;
-      return true;
-    }
-    var vcObj = box?.videoInfo?.videoContext?.videoContent;
-    if (vcObj) {
-      var list = d.list(vcObj) ?? [];
-      var hitAd = false;
-      for (var j = 0; j < list.length; j++) {
-        var uItem = list[j];
-        var uNo = uItem?.no;
-        if (uNo !== undefined && state.lists.bNo.includes(uNo)) { hitAd = true; break; }
-        if (hasAd(uItem?.data)) {
-          hitAd = true;
-          addIt(state.lists.bNo, uNo, state);
-          break;
-        }
-        if (uNo !== undefined && !state.lists.wNo.includes(uNo)) {
-          addIt(state.lists.wNo, uNo, state);
-        }
-      }
-      if (emlNm && !state.lists.wEm.includes(emlNm)) {
-        addIt(hitAd ? state.lists.bEm : state.lists.wEm, emlNm, state);
-      }
-      if (hitAd) { drop = true; return true; }
-    }
-    return false;
-  });
-  return drop;
-}
-
-function clean(root, state) {
-  var modOk = false;
-  walkO(root, "richItemContents", function(box) {
-    var list = box.richItemContents;
-    if (!Array.isArray(list)) return false;
-    for (var i = list.length - 1; i >= 0; i--) {
-      if (skipC(list[i], state)) { list.splice(i, 1); modOk = true; }
-    }
-    return false;
-  });
-  return modOk;
-}
-
-function patch(play) {
-  if (!play || typeof play !== "object") return false;
-  if (Array.isArray(play.adPlacements) && play.adPlacements.length) play.adPlacements.length = 0;
-  if (Array.isArray(play.adSlots) && play.adSlots.length) play.adSlots.length = 0;
-  if (play.playbackTracking) delete play.playbackTracking.pageadViewthroughconversion;
-  play.playabilityStatus ??= {};
-  play.playabilityStatus.pictureInPictureRender = me.create({ pictureInPictureAbility: { active: true, f4: 0, f6: 0, f8: 1 } });
-  play.playabilityStatus.backgroundPlayerRender = ge.create({ backgroundAbility: { active: true } });
-  return true;
-}
-
-var rts = {
-  browse: { m: qr, fn: function(msgIn, state) { return { modOk: clean(msgIn, state) }; } },
-  next: { m: re, fn: function(msgIn, state) { return { modOk: clean(msgIn, state) }; } },
-  search: { m: Yr, fn: function(msgIn, state) { return { modOk: clean(msgIn, state) }; } },
-  player: { m: oe, fn: function(msgIn) { return { modOk: patch(msgIn) }; } },
-  reel_watch_sequence: {
-    m: zr,
-    fn: function(msgIn) {
-      var modOk = false;
-      for (var i = (msgIn.entries?.length ?? 0) - 1; i >= 0; i--) {
-        if (msgIn.entries[i].command?.reelWatchEndpoint?.adClientParams?.isAd) { msgIn.entries.splice(i, 1); modOk = true; }
-      }
-      return { modOk: modOk };
-    }
-  },
-  guide: {
-    m: Zr,
-    fn: function(msgIn, state) {
-      var hid = ["SPunlimited"].concat(state.uOn ? ["FEuploads"] : [], state.sOn ? ["FEshorts"] : []);
-      var modOk = false;
-      walkO(msgIn, "rendererItems", function(box) {
-        if (!Array.isArray(box.rendererItems)) return false;
-        for (var i = box.rendererItems.length - 1; i >= 0; i--) {
-          var item = box.rendererItems[i];
-          var bid = item?.iconRender?.browseId ?? item?.labelRender?.browseId;
-          if (bid && hid.includes(bid)) { box.rendererItems.splice(i, 1); modOk = true; }
-        }
-        return false;
-      });
-      return { modOk: modOk };
-    }
-  },
-  get_setting: {
-    m: Qr,
-    fn: function(msgIn) {
-      if (!Array.isArray(msgIn?.settingItems)) return { modOk: false };
-      var modOk = false;
-      walkO(msgIn.settingItems, "categoryId", function(cat) {
-        if (cat.categoryId === 10135 && Array.isArray(cat.subSettings)) {
-          var hasIt = cat.subSettings.some(function(sub) {
-            return sub?.settingBooleanRenderer?.enableServiceEndpoint?.setClientSettingEndpoint?.settingData?.clientSettingEnum?.item === 151;
-          });
-          if (!hasIt) {
-            cat.subSettings.push(Re.create({
-              settingBooleanRenderer: {
-                itemId: 0,
-                enableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: true } } },
-                disableServiceEndpoint: { setClientSettingEndpoint: { settingData: { clientSettingEnum: { item: 151 }, boolValue: false } } }
-              }
-            }));
-            modOk = true;
-          }
-        }
-        return false;
-      });
-      if (!msgIn.settingItems.some(function(item) { return Boolean(item?.backgroundPlayBackSettingRenderer); })) {
-        msgIn.settingItems.push(_.create({
-          backgroundPlayBackSettingRenderer: { backgroundPlayback: true, download: true, downloadQualitySelection: true, smartDownload: true, icon: { iconType: 1093 } }
-        }));
-        modOk = true;
-      }
-      return { modOk: modOk };
-    }
-  },
-  get_watch: {
-    m: ei,
-    fn: function(msgIn, state) {
-      if (!Array.isArray(msgIn?.contents)) return { modOk: false };
-      for (var i = 0; i < msgIn.contents.length; i++) {
-        var part = msgIn.contents[i];
-        if (part.player) patch(part.player);
-        if (part.next) clean(part.next, state);
-      }
-      return { modOk: msgIn.contents.length > 0 };
-    }
-  },
-  config: {
-    m: kr,
-    fn: function(msgIn, state) {
-      var hotCf = msgIn.responseContext?.globalConfigGroup?.hotConfigGroup?.mediaHotConfig?.onesieHotConfig;
-      if (!hotCf?.clientKey?.length || !hotCf?.encryptKey?.length) return { modOk: false };
-      var ckVal = Q(hotCf.clientKey), ekVal = Q(hotCf.encryptKey), preCf = state.oneCf.youtube;
-      if (preCf?.clientKey === ckVal && preCf?.encryptKey === ekVal) return { modOk: false };
-      state.oneCf.youtube = { clientKey: ckVal, encryptKey: ekVal };
-      return { modOk: false };
-    }
-  }
-};
-
-function pickR(urlIn) {
-  var path = String(urlIn || "").split(/[?#]/)[0];
-  if (!path) return null;
-  var entries = Object.entries(rts);
-  for (var i = 0; i < entries.length; i++) {
-    var name = entries[i][0], route = entries[i][1];
-    var idx = path.indexOf(name);
-    if (idx === -1) continue;
-    var lOk = idx === 0 || !/[a-zA-Z0-9_]/.test(path[idx - 1]);
-    var rPos = idx + name.length;
-    var rOk = rPos >= path.length || !/[a-zA-Z0-9_]/.test(path[rPos]);
-    if (lOk && rOk) return route;
-  }
-  return null;
-}
-
-function endFn(bytes) {
-  try {
-    if (typeof $done !== "function") return;
-    if (!bytes) return $done({});
-    var out = bytes instanceof ArrayBuffer
-      ? bytes
-      : ArrayBuffer.isView(bytes)
-        ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
-        : null;
-    $done(out ? { bodyBytes: out } : {});
-  } catch (_) {}
-}
-
-function start() {
-  var urlIn = "";
-  try { urlIn = typeof $request !== "undefined" ? ($request?.url ?? "") : ""; } catch (_) { urlIn = ""; }
-  var route = pickR(urlIn);
-  if (!route) return endFn(null);
-
-  var bufIn = null;
-  try {
-    var raw = typeof $response !== "undefined" ? $response?.bodyBytes : null;
-    if (raw instanceof Uint8Array) bufIn = raw;
-    else if (raw instanceof ArrayBuffer) bufIn = new Uint8Array(raw);
-    else if (ArrayBuffer.isView(raw)) bufIn = new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
-  } catch (_) { bufIn = null; }
-  if (!bufIn || !bufIn.byteLength) return endFn(null);
-
-  var state = syncCfg("load");
-  var msgIn = route.m.fromBinary(bufIn);
-  var res = route.fn(msgIn, state);
-  syncCfg("save", state);
-
-  endFn(res.modOk ? route.m.toBinary(msgIn) : null);
-}
-
-try { start(); } catch (_) { endFn(null); }
 })();
