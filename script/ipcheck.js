@@ -2,7 +2,7 @@ var node = $environment.params;
 var IP = $prefs.valueForKey("MaskIP");
 
 if (!IP) {
-  IP = "隐藏IP段:关闭 / 开启写入打开";
+  IP = "隐藏IP段 = 关闭 / 开启写入打开";
   $prefs.setValueForKey(IP, "MaskIP");
 }
 var request = $task.fetch({
@@ -26,7 +26,7 @@ Promise.race([request, timeout]).then(function (resp) {
   var type = data.isResidential ? "类型家宽" : "类型机房";
   var bcast = data.isBroadcast ? "广播IP" : "非广播IP";
 
-  if (/^隐藏IP段:打开/.test(IP)) {
+  if (/^隐藏IP段 = 打开/.test(IP)) {
     ip = ip.replace(/\.(\d+)$/, function (_, last) {
       return "." + "*".repeat(last.length);
     });
